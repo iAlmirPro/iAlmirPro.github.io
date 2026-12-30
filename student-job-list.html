@@ -1,0 +1,1739 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Job List – Software &amp; IT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+/* Layout: one-column tracker — summary strip, filter bar, then a dense list of job rows that stack to cards on phones */
+:root{
+  --bg:#f4f4f5; --surface:#ffffff; --fg:#18181b; --muted:#63636b; --line:#e1e1e4;
+  --accent:#0f6b5c; --accent-soft:#dcefea;
+  --a:#0f6b5c; --b:#8a6a12; --c:#6f6f78; --warn:#a0471c;
+  --display:"Archivo",system-ui,sans-serif; --body:"Archivo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121214; --surface:#1c1c1f; --fg:#e7e7ea; --muted:#9a9aa2; --line:#2c2c31;
+  --accent:#4cc3a8; --accent-soft:#1d3a33; --a:#4cc3a8; --b:#d9b44a; --c:#9a9aa2; --warn:#e98a5c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121214; --surface:#1c1c1f; --fg:#e7e7ea; --muted:#9a9aa2; --line:#2c2c31;
+  --accent:#4cc3a8; --accent-soft:#1d3a33; --a:#4cc3a8; --b:#d9b44a; --c:#9a9aa2; --warn:#e98a5c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:16px;padding-block:28px 48px;display:grid;gap:20px}
+h1{font-family:var(--display);font-weight:700;font-size:1.9rem;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0;}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:120px}
+.stat b{display:block;font-family:var(--mono);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:6px 12px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.chip:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=search],select{font:inherit;font-size:.9rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+input[type=search]{flex:1 1 220px;min-width:0}
+#q,#sort{box-sizing:border-box;height:2.4rem;line-height:1.2}
+.sep{flex-basis:100%;height:0}
+.chip .cnt{font-size:.75rem;opacity:.7;margin-left:2px}
+.rowlbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);min-width:72px}
+.list{display:grid;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.1fr) 120px;gap:14px;align-items:start;padding:14px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.head{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-block:10px;background:var(--bg)}
+.fit{font-family:var(--mono);font-weight:600;font-size:.85rem;width:30px;height:30px;border-radius:6px;display:grid;place-items:center;border:1.5px solid currentColor}
+.fit.ap{color:var(--surface);background:var(--a);border-color:var(--a)}.fit.am{color:var(--a)}.fit.b{color:var(--b)}.fit.c{color:var(--c)}.fit.d{color:var(--c);border-style:dashed;opacity:.8}
+.core{display:block;text-align:center;width:30px;color:var(--b);font-size:.8rem;margin-top:2px}
+.title a{color:var(--fg);font-weight:600;text-decoration:none}
+.title a:hover{color:var(--accent);text-decoration:underline}
+.co{color:var(--muted);font-size:.88rem}
+.note{font-size:.84rem;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);margin-top:6px}
+.why{font-size:.86rem;line-height:1.4}
+.why b{font-weight:600}
+.why .nofit{margin-top:1em}
+.sal{font-family:var(--mono);font-size:.84rem;font-variant-numeric:tabular-nums}
+.sal .salx{margin-top:1em;font-family:var(--body);font-size:.78rem;color:var(--muted)}
+.sal small{display:block;color:var(--muted);font-family:var(--body);font-size:.76rem}
+.hit{color:var(--accent);font-weight:600}
+.flag{color:var(--warn)}
+.meta{font-size:.84rem;color:var(--muted)}
+select.status{width:100%}
+.row.done{opacity:.55}
+.shown{margin:0;font-size:.88rem;color:var(--muted)}
+.empty .chip{margin-top:10px}
+.searched{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:.88rem}
+.searched summary{cursor:pointer;font-weight:600}
+.searched h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.searched ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.new{display:inline-block;font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;padding:1px 6px;border-radius:4px;background:var(--accent);color:var(--bg);margin-right:6px;vertical-align:1px}
+.removed{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:.88rem}
+.removed summary{cursor:pointer;font-weight:600}
+.removed h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.removed ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.checked{font-size:.84rem;color:var(--muted);margin:6px 0 0}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+footer{font-size:.82rem;color:var(--muted);}
+@media (max-width:760px){
+  .row.head{display:none}
+  .row{grid-template-columns:minmax(0,1fr);gap:8px 12px}
+  .row>.sal,.row>.meta,.row>.st,.row>.why{grid-column:1}
+}
+@media (prefers-reduced-motion:no-preference){.chip{transition:background .15s}}
+
+.cu{display:inline-block;margin:2px 0 0;font-size:12px;opacity:.75;text-decoration:none;border:1px solid currentColor;border-radius:4px;padding:0 6px}.cu.ok{opacity:1}
+.warn{background:var(--surface);border:1.5px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 16px;font-size:.88rem}
+.warn ul{margin:6px 0 0;padding-left:18px}
+.src{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:6px}
+.src td,.src th{text-align:left;padding:4px 8px;border-top:1px solid var(--line);vertical-align:top}
+.src th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pill{font-family:var(--mono);font-size:.72rem;padding:1px 7px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.pill.read{color:var(--a)}.pill.nr{color:var(--warn)}.pill.unread{color:var(--b)}
+</style>
+
+</head><body><div class="wrap">
+  <header>
+    <h1 id="h1">Student Job List – Software &amp; IT</h1>
+    <p class="lede" id="lede">Internships, summer jobs, student jobs and two entry-level jobs in software and IT, for a student of Informatics at IMC Krems with fluent German. No rating; search of 30 December 2026.</p>
+    <p class="checked" id="runinfo">Last checked 30 Dec 2026 · previous run none · 56 roles</p>
+  </header>
+  <div id="warn"></div>
+  <div class="stats" id="stats"><div class="stat"><b>56</b><span>Open roles</span></div><div class="stat"><b>7</b><span>With a deadline</span></div><div class="stat"><b>8</b><span>Sites linked</span></div><div class="stat"><b>0</b><span>Applied</span></div></div>
+  <div class="bar" role="toolbar" aria-label="Filters">
+    <input type="search" id="q" placeholder="Search title, company, place…" aria-label="Search">
+    <select id="sort" aria-label="Sort">
+      <option value="posted">Sort: newest posting</option>
+      <option value="sal">Sort: highest stated salary</option>
+      <option value="dl">Sort: application deadline</option>
+      <option value="co">Sort: company</option>
+    </select>
+    <div class="sep"></div>
+    <span class="rowlbl">Employer</span><div id="emps" class="bar"><button class="chip" data-emp="All" aria-pressed="true">All</button><button class="chip" data-emp="Banks &amp; Insurance" aria-pressed="false">Banks &amp; Insurance</button><button class="chip" data-emp="Consulting" aria-pressed="false">Consulting</button><button class="chip" data-emp="Health" aria-pressed="false">Health</button><button class="chip" data-emp="Industry" aria-pressed="false">Industry</button><button class="chip" data-emp="Other" aria-pressed="false">Other</button><button class="chip" data-emp="Public" aria-pressed="false">Public</button><button class="chip" data-emp="Research" aria-pressed="false">Research</button><button class="chip" data-emp="Semiconductors" aria-pressed="false">Semiconductors</button><button class="chip" data-emp="Telecom" aria-pressed="false">Telecom</button></div>
+    <div class="sep"></div>
+    <span class="rowlbl">Field</span><div id="flds" class="bar"><button class="chip" data-field="All" aria-pressed="true">All</button><button class="chip" data-field="Software Development" aria-pressed="false">Software Development</button><button class="chip" data-field="AI &amp; Data" aria-pressed="false">AI &amp; Data</button><button class="chip" data-field="IT, Cloud &amp; Security" aria-pressed="false">IT, Cloud &amp; Security</button><button class="chip" data-field="Digital Product &amp; Projects" aria-pressed="false">Digital Product &amp; Projects</button><button class="chip" data-field="Hardware &amp; Embedded" aria-pressed="false">Hardware &amp; Embedded</button><button class="chip" data-field="Several areas (IT possible)" aria-pressed="false">Several areas (IT possible)</button></div>
+    <div class="sep"></div>
+    <span class="rowlbl">Location</span><div id="locs" class="bar"><button class="chip" data-loc="All" title="All places" aria-pressed="true">All <span class="cnt">56</span></button><button class="chip" data-loc="Linz area" title="Linz and up to about 35 km around it" aria-pressed="false">Linz area <span class="cnt">10</span></button><button class="chip" data-loc="Vienna area" title="Vienna and places next to it" aria-pressed="false">Vienna area <span class="cnt">29</span></button><button class="chip" data-loc="Other Austrian cities" title="A fixed place in Austria outside the Linz and Vienna areas" aria-pressed="false">Other Austrian cities <span class="cnt">21</span></button><button class="chip" data-loc="Munich / Germany" title="Munich and other places in Germany" aria-pressed="false">Munich / Germany <span class="cnt">1</span></button><button class="chip" data-loc="International" title="Outside Austria and Germany" aria-pressed="false">International <span class="cnt">0</span></button></div>
+    <div class="sep"></div>
+    <span class="rowlbl">Status</span><div id="sts" class="bar"><button class="chip" data-st="All" aria-pressed="true">All <span class="cnt">56</span></button><button class="chip" data-st="" aria-pressed="false">Not applied <span class="cnt">56</span></button><button class="chip" data-st="prepared" aria-pressed="false">Prepared <span class="cnt">0</span></button><button class="chip" data-st="applied" aria-pressed="false">Applied <span class="cnt">0</span></button><button class="chip" data-st="interview" aria-pressed="false">Interview <span class="cnt">0</span></button><button class="chip" data-st="rejected" aria-pressed="false">Rejected <span class="cnt">0</span></button></div>
+    <div class="sep"></div>
+    <span class="rowlbl" id="fitlbl" title="">Type</span><div id="fits" class="bar"><button class="chip" title="" data-fit="Internship" aria-pressed="true">Internship <span class="cnt">28</span></button><button class="chip" title="" data-fit="Summer 2027" aria-pressed="true">Summer 2027 <span class="cnt">15</span></button><button class="chip" title="" data-fit="Student job" aria-pressed="true">Student job <span class="cnt">11</span></button><button class="chip" title="" data-fit="Entry level" aria-pressed="true">Entry level <span class="cnt">2</span></button></div>
+    <button class="chip" id="target" aria-pressed="false" hidden=""></button>
+    <button class="chip" id="onlynew" aria-pressed="false" hidden="">New this run</button>
+  </div>
+  <p class="shown" id="shown">Showing 56 of 56 roles</p>
+  <div class="list" id="list" aria-live="polite"><div class="row head"><div>Role</div><div>Tasks · Requirements</div><div>Stated salary</div><div>Posted · where</div><div>Status</div></div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7922684" target="_blank" rel="noopener">Praktikum Hardware Erprobungsdatenverwaltung</a><div class="co">Bosch-Gruppe Österreich</div><div class="note">At least 12 months, from 20 h/week.</div><span class="tag">Internship</span> <span class="tag">Industry</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Process and link hardware test data of control units and work with the test teams abroad.<div class="nofit"><b>Requirements:</b> Enrolled for the whole period in IT, business informatics or electrical engineering. Databases, AI for data processing or Power BI are a plus. Fluent German and English.</div></div>
+      <div class="sal ">2.782 gross/month<small>38.948 per year, full-time basis</small></div>
+      <div class="meta">Posted 30 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7922684" aria-label="Status for Praktikum Hardware Erprobungsdatenverwaltung"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7914638" target="_blank" rel="noopener">Praktikant:in im Bereich Finance - Data &amp; Statistical Reporting</a><div class="co">UniCredit Bank Austria</div><div class="note">6 months, start during 2027.</div><span class="tag">Internship</span> <span class="tag">Banks &amp; Insurance</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Work on data projects of the finance department, write requirements, test and check data quality.<div class="nofit"><b>Requirements:</b> Current studies in finance or IT, ideally business informatics. SQL and programming are a plus. Very good German and English.</div></div>
+      <div class="sal ">from 2.200 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 30 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7914638" aria-label="Status for Praktikant:in im Bereich Finance - Data &amp; Statistical Reporting"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7903312" target="_blank" rel="noopener">Ferialpraktikum 2027</a><div class="co">TGW Logistics</div><div class="note">July or August 2027, 38.5 h/week.</div><span class="tag">Summer 2027</span> <span class="tag">Industry</span> <span class="tag">Several areas (IT possible)</span></div>
+      <div class="why"><b>Tasks:</b> Support technical, IT, production or commercial teams.<div class="nofit"><b>Requirements:</b> Technical or commercial studies; name the preferred department and whether the internship is mandatory.</div></div>
+      <div class="sal ">1.991 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 30 Dec 2026<br>Marchtrenk / Wels · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7903312" aria-label="Status for Ferialpraktikum 2027"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7929851" target="_blank" rel="noopener">Werkstudent Gen AI &amp; Change Management</a><div class="co">WFL Millturn Technologies</div><div class="note">16 to 30 h/week.</div><span class="tag">Student job</span> <span class="tag">Industry</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Support the rollout of an AI platform, find use cases, build AI agents and test models.<div class="nofit"><b>Requirements:</b> Business studies with an IT focus from the 3rd semester, for example business informatics. Very good German, good English.</div></div>
+      <div class="sal ">from 3.468 gross/month<small>full-time basis, 16 to 30 h/week</small></div>
+      <div class="meta">Posted 30 Dec 2026<br>Linz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7929851" aria-label="Status for Werkstudent Gen AI &amp; Change Management"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/10042522" target="_blank" rel="noopener">Junior Java Developer</a><div class="co">Senacor Technologies</div><div class="note">Permanent, full-time; home office possible.</div><span class="tag">Entry level</span> <span class="tag">Consulting</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Develop, test and document business software with Java.<div class="nofit"><b>Requirements:</b> Finished degree in computer science or similar, so only after graduation. Good German.</div></div>
+      <div class="sal ">from 3.267 gross/month<small>collective-agreement minimum, 14 payments</small></div>
+      <div class="meta">Posted 30 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/10042522" aria-label="Status for Junior Java Developer"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7880842" target="_blank" rel="noopener">Bachelor-, Master- oder Diplomarbeit</a><div class="co">voestalpine Stahl GmbH</div><div class="note">Flexible start; freelance contract.</div><span class="tag">Internship</span> <span class="tag">Industry</span> <span class="tag">Several areas (IT possible)</span></div>
+      <div class="why"><b>Tasks:</b> Analyse and improve production processes as the subject of your thesis.<div class="nofit"><b>Requirements:</b> Current technical studies, software development is named as one of the subjects.</div></div>
+      <div class="sal ">Not stated<small>Bonus on completion of the thesis</small></div>
+      <div class="meta">Posted 29 Dec 2026<br>Linz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7880842" aria-label="Status for Bachelor-, Master- oder Diplomarbeit"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7923068" target="_blank" rel="noopener">Ferialpraktikum Software Engineering</a><div class="co">BearingPoint</div><div class="note">At least 6 weeks from summer 2027, full-time.</div><span class="tag">Summer 2027</span> <span class="tag">Consulting</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Develop software components with Java and cloud services and web interfaces with Angular and TypeScript.<div class="nofit"><b>Requirements:</b> Current studies in computer science or software engineering. Basics of Java or JavaScript and SQL. German and English.</div></div>
+      <div class="sal ">1.700 gross/month<small>for university students</small></div>
+      <div class="meta">Posted 29 Dec 2026<br>Vienna / Graz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7923068" aria-label="Status for Ferialpraktikum Software Engineering"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7907489" target="_blank" rel="noopener">FH-Pflichtpraktikant - IT-Service Desk - SS 2027</a><div class="co">Octapharma</div><div class="note">1 Feb to 31 Jul 2027, 38 h/week; only for mandatory FH internships.</div><span class="tag">Internship</span> <span class="tag">Health</span> <span class="tag">IT, Cloud &amp; Security</span></div>
+      <div class="why"><b>Tasks:</b> Handle IT support requests, set up workplaces, maintain the IT documentation and help with IT projects.<div class="nofit"><b>Requirements:</b> FH studies in computer science or IT with a mandatory internship in the summer semester. Very good German and English.</div></div>
+      <div class="sal ">from 2.050 gross/month<small>as stated on karriere.at</small></div>
+      <div class="meta">Posted 28 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7907489" aria-label="Status for FH-Pflichtpraktikant - IT-Service Desk - SS 2027"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7899301" target="_blank" rel="noopener">Praktikum in der Zahlungssystem- und IT-Aufsicht</a><div class="co">Oesterreichische Nationalbank</div><div class="note">From July 2027 for 6 months, 50 to 100 %.</div><span class="tag">Internship</span> <span class="tag">Public</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Analyse IT, cyber and AI risks of banks, clean data with Python, SQL or R and build dashboards.<div class="nofit"><b>Requirements:</b> Current studies in computer science, data science or statistics. German C1, good English.</div></div>
+      <div class="sal ">from 2.064 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 28 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7899301" aria-label="Status for Praktikum in der Zahlungssystem- und IT-Aufsicht"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7723292" target="_blank" rel="noopener">Studien- oder Abschlussarbeit (Elektronik, Softwareentwicklung, Mechatronik, Simulation)</a><div class="co">Wacker Neuson</div><div class="note">6 months full-time. The ad still names spring 2026 as the start, ask before applying.</div><span class="tag">Internship</span> <span class="tag">Industry</span> <span class="tag">Hardware &amp; Embedded</span></div>
+      <div class="why"><b>Tasks:</b> Write a bachelor or master thesis on a development project for construction machines, with a mentor.<div class="nofit"><b>Requirements:</b> Technical studies in the final phase, for example software development. Working German and English.</div></div>
+      <div class="sal ">1.990 gross/month<small>as stated in the ad</small></div>
+      <div class="meta">Posted 28 Dec 2026<br>Hörsching near Linz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7723292" aria-label="Status for Studien- oder Abschlussarbeit (Elektronik, Softwareentwicklung, Mechatronik, Simulation)"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7909787" target="_blank" rel="noopener">Working Student Master Data Specialist</a><div class="co">IMS Nanofabrication</div><div class="note">Part-time.</div><span class="tag">Student job</span> <span class="tag">Semiconductors</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Maintain and check technical master data in the ERP system and improve data standards.<div class="nofit"><b>Requirements:</b> The ad asks for a finished bachelor in data science or similar and ERP experience. Excellent English; German preferred.</div></div>
+      <div class="sal ">from 2.200 gross/month<small>as stated on karriere.at</small></div>
+      <div class="meta">Posted 28 Dec 2026<br>Brunn am Gebirge near Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7909787" aria-label="Status for Working Student Master Data Specialist"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7922651" target="_blank" rel="noopener">Internship Digital Platforms</a><div class="co">Erste Bank</div><div class="note">Start February 2027, 12 months, 30 h/week.</div><span class="tag">Internship</span> <span class="tag">Banks &amp; Insurance</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Analyse customer journeys of the George app and build prototypes with generative AI, AI agents and agentic coding.<div class="nofit"><b>Requirements:</b> Current studies, for example computer science. Hands-on AI projects. Fluent German or English.</div></div>
+      <div class="sal ">from 2.745 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 27 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7922651" aria-label="Status for Internship Digital Platforms"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7927838" target="_blank" rel="noopener">Praktikum UX/UI Design</a><div class="co">Bosch-Gruppe Österreich</div><div class="note">At least 12 months, from 20 h/week.</div><span class="tag">Internship</span> <span class="tag">Industry</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Design user interfaces and interaction concepts for engineering software and improve its usability.<div class="nofit"><b>Requirements:</b> Enrolled for the whole period, for example in media informatics or human-computer interaction. UX experience and prototyping tools such as Figma. Fluent German and English.</div></div>
+      <div class="sal ">2.782 gross/month<small>38.948 per year, full-time basis</small></div>
+      <div class="meta">Posted 27 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7927838" aria-label="Status for Praktikum UX/UI Design"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7868518" target="_blank" rel="noopener">Praktikum Technology Consulting mit möglichem Berufseinstieg</a><div class="co">KPMG Österreich</div><div class="note">6 months, preferably full-time, start now.</div><span class="tag">Internship</span> <span class="tag">Consulting</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Work on IT consulting projects in AI, automation, IT architecture, data and cybersecurity.<div class="nofit"><b>Requirements:</b> Advanced bachelor or master in computer science, business informatics or IT management. Very good English.</div></div>
+      <div class="sal ">1.600 – 2.350 gross/month<small>full-time basis, overtime paid</small></div>
+      <div class="meta">Posted 26 Dec 2026<br>Vienna / Linz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7868518" aria-label="Status for Praktikum Technology Consulting mit möglichem Berufseinstieg"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7922258" target="_blank" rel="noopener">FH-/Uni-Praktikant:in Digital Platforms - Daily und Digital Banking</a><div class="co">Erste Bank</div><div class="note">Start February or March 2027, 12 months, 30 h/week.</div><span class="tag">Internship</span> <span class="tag">Banks &amp; Insurance</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Support product owners, develop digital solutions further, analyse market trends and work on cross-team projects.<div class="nofit"><b>Requirements:</b> Current studies in business, computer science, data science or AI. Practice with LLMs. Very good German, good English.</div></div>
+      <div class="sal ">from 2.745 gross/month<small>full-time basis; not for mandatory FH internships</small></div>
+      <div class="meta">Posted 26 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7922258" aria-label="Status for FH-/Uni-Praktikant:in Digital Platforms - Daily und Digital Banking"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7901869" target="_blank" rel="noopener">Student Support - IT</a><div class="co">HDI Versicherung AG</div><div class="note">18.75 h/week; up to 60 % home office.</div><span class="tag">Student job</span> <span class="tag">Banks &amp; Insurance</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Write Python services and prototypes that connect applications with AI models, and test open-source models on own servers.<div class="nofit"><b>Requirements:</b> Master studies in computer science or data science are named. Python basics, first experience with APIs, Git and CI/CD.</div></div>
+      <div class="sal ">from 3.153 gross/month<small>full-time basis, 18.75 h/week</small></div>
+      <div class="meta">Posted 26 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7901869" aria-label="Status for Student Support - IT"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7911953" target="_blank" rel="noopener">Ferialpraktikum Uni/FH Linz</a><div class="co">Bosch-Gruppe Österreich</div><div class="note">1 to 3 months, July to September. Apply by 29 Jan 2027.</div><span class="tag">Summer 2027</span> <span class="tag">Industry</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Support the development departments with software development, programming and documentation.<div class="nofit"><b>Requirements:</b> Technical studies, computer science is named. C, C++, Java or Python. Fluent German and English.</div></div>
+      <div class="sal ">2.000 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 25 Dec 2026<br><b class="flag">Apply by 29 Jan 2027</b><br>Linz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7911953" aria-label="Status for Ferialpraktikum Uni/FH Linz"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7911956" target="_blank" rel="noopener">Ferialpraktikum TU/FH Wien</a><div class="co">Bosch-Gruppe Österreich</div><div class="note">1 to 3 months, July to September. Apply by 29 Jan 2027.</div><span class="tag">Summer 2027</span> <span class="tag">Industry</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Support the development departments with programming, testing and documentation.<div class="nofit"><b>Requirements:</b> Technical studies, computer science is named. C, C++, Java or Python. Fluent German and English.</div></div>
+      <div class="sal ">2.000 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 24 Dec 2026<br><b class="flag">Apply by 29 Jan 2027</b><br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7911956" aria-label="Status for Ferialpraktikum TU/FH Wien"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/10043191" target="_blank" rel="noopener">Ferial-/Pflichtpraktikant:innen Tolling 2027</a><div class="co">Yunex Traffic Austria</div><div class="note">July 2027, one month.</div><span class="tag">Summer 2027</span> <span class="tag">Industry</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Run software tests and analyse data for toll and traffic control systems.<div class="nofit"><b>Requirements:</b> Studies in computer science, software engineering or similar with programming skills. Good German and English.</div></div>
+      <div class="sal ">1.075 – 2.372 gross/month<small>depends on education, full-time basis</small></div>
+      <div class="meta">Posted 24 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/10043191" aria-label="Status for Ferial-/Pflichtpraktikant:innen Tolling 2027"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/10042740" target="_blank" rel="noopener">Summer Internships in the Medical Device Software Industry</a><div class="co">Becton Dickinson Austria</div><div class="note">2 to 6 months, arranged individually; partly home office.</div><span class="tag">Internship</span> <span class="tag">Health</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Develop software components in C#, Angular or React, evaluate frameworks, build automated tests or work on requirements.<div class="nofit"><b>Requirements:</b> Current bachelor or master in computer science with at least 4 completed semesters. Very good English; German is a plus.</div></div>
+      <div class="sal ">1.600 – 2.200 gross/month<small>as stated in the ad</small></div>
+      <div class="meta">Posted 23 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/10042740" aria-label="Status for Summer Internships in the Medical Device Software Industry"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7931756" target="_blank" rel="noopener">Junior Cloud Engineer (Praktikum oder Direkteinstieg)</a><div class="co">KPMG Österreich</div><div class="note">Full-time, start now.</div><span class="tag">Internship</span> <span class="tag">Consulting</span> <span class="tag">IT, Cloud &amp; Security</span></div>
+      <div class="why"><b>Tasks:</b> Provide and maintain Azure resources with a focus on AI infrastructure, automate operations and deploy cloud workloads.<div class="nofit"><b>Requirements:</b> Bachelor or master in software engineering or computer science finished or nearly finished. Advanced knowledge of AWS, GCP or Azure, networks and containers. Very good German and English.</div></div>
+      <div class="sal ">1.600 – 2.350 gross/month<small>internship; graduates start from 47.950 per year</small></div>
+      <div class="meta">Posted 23 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7931756" aria-label="Status for Junior Cloud Engineer (Praktikum oder Direkteinstieg)"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7931294" target="_blank" rel="noopener">Praktikum im technischen Projekt- &amp; Qualitätsmanagement</a><div class="co">Bosch-Gruppe Österreich</div><div class="note">At least 12 months, from 20 h/week.</div><span class="tag">Internship</span> <span class="tag">Industry</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Support software projects for assisted driving with planning, status reports, test coordination and dashboards.<div class="nofit"><b>Requirements:</b> Enrolled for the whole period in technical computer science, electronics or similar. Fluent German and English.</div></div>
+      <div class="sal ">2.782 gross/month<small>38.948 per year, full-time basis</small></div>
+      <div class="meta">Posted 23 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7931294" aria-label="Status for Praktikum im technischen Projekt- &amp; Qualitätsmanagement"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7931582" target="_blank" rel="noopener">Praktikum Client &amp; M365 Administration</a><div class="co">KPMG Österreich</div><div class="note">6 months full-time, start now.</div><span class="tag">Internship</span> <span class="tag">Consulting</span> <span class="tag">IT, Cloud &amp; Security</span></div>
+      <div class="why"><b>Tasks:</b> Administer Windows and iOS devices with Microsoft Intune, distribute applications and give second-level support.<div class="nofit"><b>Requirements:</b> Basic IT knowledge and first Microsoft 365 experience; PowerShell is a plus. Good German.</div></div>
+      <div class="sal ">1.600 – 2.350 gross/month<small>full-time basis, overtime paid</small></div>
+      <div class="meta">Posted 23 Dec 2026<br>Linz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7931582" aria-label="Status for Praktikum Client &amp; M365 Administration"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7914293" target="_blank" rel="noopener">Praktikum ServiceNow Developer</a><div class="co">KPMG Österreich</div><div class="note">6 months full-time, start now; may lead to a permanent job.</div><span class="tag">Internship</span> <span class="tag">Consulting</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Build automated workflows and integrations with JavaScript and REST APIs; first projects with generative AI and AI agents.<div class="nofit"><b>Requirements:</b> Advanced studies with an IT or programming focus and solid programming skills. German C1, English B2.</div></div>
+      <div class="sal ">1.600 – 2.350 gross/month<small>full-time basis, overtime paid</small></div>
+      <div class="meta">Posted 22 Dec 2026<br>Vienna / Linz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7914293" aria-label="Status for Praktikum ServiceNow Developer"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.jobs.at/i/7923200" target="_blank" rel="noopener">Praktikant:in Digitalisierung</a><div class="co">Miba AG</div><div class="note">At least 6 months, part-time, start now.</div><span class="tag">Internship</span> <span class="tag">Industry</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Carry out your own digitalisation projects with Power BI dashboards, automation and AI agents.<div class="nofit"><b>Requirements:</b> Studies in business informatics, data science, digital business or similar. Power BI, Excel and AI tools.</div></div>
+      <div class="sal ">from 2.623 gross/month<small>as stated on jobs.at</small></div>
+      <div class="meta">Posted 22 Dec 2026<br>Aurachkirchen, Upper Austria · via jobs.at</div>
+      <div class="st"><select class="status" data-id="https://www.jobs.at/i/7923200" aria-label="Status for Praktikant:in Digitalisierung"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7930706" target="_blank" rel="noopener">Ferialpraktikum Wien (ID 23974)</a><div class="co">ANDRITZ AG</div><div class="note">July and/or August 2027. Apply by 3 Jan 2027.</div><span class="tag">Summer 2027</span> <span class="tag">Industry</span> <span class="tag">Several areas (IT possible)</span></div>
+      <div class="why"><b>Tasks:</b> Summer job in engineering, production or central departments; IT can be named as the preferred area.<div class="nofit"><b>Requirements:</b> Enrolled student, at least 16 years old, EU citizenship.</div></div>
+      <div class="sal ">2.623 gross/month<small>38.5 h/week</small></div>
+      <div class="meta">Posted 22 Dec 2026<br><b class="flag">Apply by 3 Jan 2027</b><br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7930706" aria-label="Status for Ferialpraktikum Wien (ID 23974)"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7930715" target="_blank" rel="noopener">Ferialpraktikum Linz 2027 (ID 24128)</a><div class="co">ANDRITZ Hydro GmbH</div><div class="note">12 Jul to 3 Sep 2027 in two periods. Apply by 3 Jan 2027.</div><span class="tag">Summer 2027</span> <span class="tag">Industry</span> <span class="tag">Several areas (IT possible)</span></div>
+      <div class="why"><b>Tasks:</b> Summer job in engineering, production or central departments, mainly technical work.<div class="nofit"><b>Requirements:</b> Enrolled student, at least 16 years old.</div></div>
+      <div class="sal ">2.623 gross/month<small>with Matura, 38.5 h/week</small></div>
+      <div class="meta">Posted 22 Dec 2026<br><b class="flag">Apply by 3 Jan 2027</b><br>Linz · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7930715" aria-label="Status for Ferialpraktikum Linz 2027 (ID 24128)"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7930376" target="_blank" rel="noopener">Working Student Technical Documentation</a><div class="co">EBG MedAustron</div><div class="note">Part-time.</div><span class="tag">Student job</span> <span class="tag">Health</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Write service documentation for a particle accelerator and transfer it to a documentation system.<div class="nofit"><b>Requirements:</b> Technical studies, technical computer science is named. LaTeX is a plus. Very good German, good English.</div></div>
+      <div class="sal ">from 2.200 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 22 Dec 2026<br>Wiener Neustadt, Lower Austria · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7930376" aria-label="Status for Working Student Technical Documentation"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7930514" target="_blank" rel="noopener">Werkstudent:in Digital Sales &amp; Datenmanagement</a><div class="co">UNIQA Insurance Group AG</div><div class="note">20 h/week, start now.</div><span class="tag">Student job</span> <span class="tag">Banks &amp; Insurance</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Clean and align data in several systems, maintain web content and help to build a self-service portal.<div class="nofit"><b>Requirements:</b> Confident with online tools, ideally CMS experience, interest in data and digital processes.</div></div>
+      <div class="sal ">from 1.456 gross/month<small>20.389 per year for 20 h/week</small></div>
+      <div class="meta">Posted 22 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7930514" aria-label="Status for Werkstudent:in Digital Sales &amp; Datenmanagement"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7920791" target="_blank" rel="noopener">FH-/Uni-Praktikant:in AI Office</a><div class="co">Erste Bank</div><div class="note">Start February 2027, 12 months, 30 h/week.</div><span class="tag">Internship</span> <span class="tag">Banks &amp; Insurance</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Support the AI strategy, research use cases, create learning material and help with AI projects.<div class="nofit"><b>Requirements:</b> Current studies in AI, data science or computer science; a portfolio of own AI work is part of the application. Very good German, good English.</div></div>
+      <div class="sal ">from 2.745 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 21 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7920791" aria-label="Status for FH-/Uni-Praktikant:in AI Office"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.infineon.com/careers/job/563808971946727" target="_blank" rel="noopener">Internship: 3rd Party IP Automation using Agentic AI</a><div class="co">Infineon Technologies Austria</div><div class="note">12 months, part-time or full-time.</div><span class="tag">Internship</span> <span class="tag">Semiconductors</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Improve the delivery flow and data management of purchased chip blocks with agentic AI and check design data.<div class="nofit"><b>Requirements:</b> Studies in computer science or electronic engineering. Good English; German is a plus.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry), group B for bachelor students</small></div>
+      <div class="meta">Posted 21 Dec 2026<br>Villach · via jobs.infineon.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.infineon.com/careers/job/563808971946727" aria-label="Status for Internship: 3rd Party IP Automation using Agentic AI"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/10042621" target="_blank" rel="noopener">Junior-Softwareentwickler – Java, Angular &amp; Android</a><div class="co">Tamburi Holding</div><div class="note">Permanent, full-time, hybrid.</div><span class="tag">Entry level</span> <span class="tag">Other</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Develop features for the backend in Java and Spring Boot and the web interface in Angular, write tests and connect REST interfaces.<div class="nofit"><b>Requirements:</b> Technical education finished or soon finished. Basics of Java or Kotlin, SQL and Git. German and English B2.</div></div>
+      <div class="sal ">from 3.267 gross/month<small>full-time basis, more possible</small></div>
+      <div class="meta">Posted 21 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/10042621" aria-label="Status for Junior-Softwareentwickler – Java, Angular &amp; Android"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7919486" target="_blank" rel="noopener">Ferialpraktikant:in (IT) im Sommer 2027</a><div class="co">STRABAG SE</div><div class="note">Apply by 31 Jan 2027.</div><span class="tag">Summer 2027</span> <span class="tag">Industry</span> <span class="tag">IT, Cloud &amp; Security</span></div>
+      <div class="why"><b>Tasks:</b> Get to know one of the IT departments, work on projects and help with organisation.<div class="nofit"><b>Requirements:</b> IT studies from the 2nd semester.</div></div>
+      <div class="sal ">1.722 gross/month<small>bachelor students; master students 2.182</small></div>
+      <div class="meta">Posted 20 Dec 2026<br><b class="flag">Apply by 31 Jan 2027</b><br>Vienna / Villach / Spittal an der Drau · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7919486" aria-label="Status for Ferialpraktikant:in (IT) im Sommer 2027"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7929164" target="_blank" rel="noopener">Praktikum im Cyber Defense</a><div class="co">Deutsche Telekom Cyber Security Austria</div><div class="note">At least 4 months, flexible start.</div><span class="tag">Internship</span> <span class="tag">Telecom</span> <span class="tag">IT, Cloud &amp; Security</span></div>
+      <div class="why"><b>Tasks:</b> Support security analysts and engineers in monitoring, incident response and threat intelligence, with small projects of your own.<div class="nofit"><b>Requirements:</b> Current studies in IT security, cyber security or a related subject. Very good German and English.</div></div>
+      <div class="sal ">from 2.547 gross/month<small>35.658 per year, full-time basis</small></div>
+      <div class="meta">Posted 18 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7929164" aria-label="Status for Praktikum im Cyber Defense"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.infineon.com/careers/job/563808972560009" target="_blank" rel="noopener">Internship - AI Sales Enablement and Digital Transformation</a><div class="co">Infineon Technologies Austria</div><div class="note">At least 2 years, part-time.</div><span class="tag">Internship</span> <span class="tag">Semiconductors</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Evaluate AI tools for the sales team, write prompts and give short training sessions.<div class="nofit"><b>Requirements:</b> Studies in computer science, AI, data science or business informatics. Practice with Copilot or ChatGPT.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry), group B for bachelor students</small></div>
+      <div class="meta">Posted 18 Dec 2026<br>Villach · via jobs.infineon.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.infineon.com/careers/job/563808972560009" aria-label="Status for Internship - AI Sales Enablement and Digital Transformation"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7928837" target="_blank" rel="noopener">Ferialpraktikum 2027</a><div class="co">ABB Machine Automation (B&amp;R)</div><div class="note">At least 4 weeks between 5 Jul and September 2027, on site. The ad gives the place only as Austria. Apply by 14 Feb 2027.</div><span class="tag">Summer 2027</span> <span class="tag">Industry</span> <span class="tag">Several areas (IT possible)</span></div>
+      <div class="why"><b>Tasks:</b> In the technical area: projects, programming, tests and documentation.<div class="nofit"><b>Requirements:</b> Current studies or school; name the preferred area and place in the application.</div></div>
+      <div class="sal ">2.553 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 18 Dec 2026<br><b class="flag">Apply by 14 Feb 2027</b><br>Upper Austria and other places in Austria · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7928837" aria-label="Status for Ferialpraktikum 2027"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--NFC-RFID-tag-IC-validation-using-AI--f-m-d--_R-10068155" target="_blank" rel="noopener">Internship: NFC/RFID tag IC validation using AI</a><div class="co">NXP Semiconductors Austria</div><div class="note">Hours not stated.</div><span class="tag">Student job</span> <span class="tag">Semiconductors</span> <span class="tag">Hardware &amp; Embedded</span></div>
+      <div class="why"><b>Tasks:</b> Automate chip tests with Python and lab equipment and use AI to evaluate the results.<div class="nofit"><b>Requirements:</b> Final year or master in electrical, embedded or computer engineering. Knowledge of circuits and lab equipment, Python.</div></div>
+      <div class="sal ">from 2.200 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 18 Dec 2026<br>Gratkorn near Graz · via nxp.myworkdayjobs.com</div>
+      <div class="st"><select class="status" data-id="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--NFC-RFID-tag-IC-validation-using-AI--f-m-d--_R-10068155" aria-label="Status for Internship: NFC/RFID tag IC validation using AI"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--V-V-and-LAB-support--m-f-d-_R-10068078-1" target="_blank" rel="noopener">Internship: V&amp;V and LAB support</a><div class="co">NXP Semiconductors Austria</div><div class="note">15 to 20 h/week.</div><span class="tag">Student job</span> <span class="tag">Semiconductors</span> <span class="tag">Hardware &amp; Embedded</span></div>
+      <div class="why"><b>Tasks:</b> Operate automated measurement setups for radio chips, solder and look after the lab.<div class="nofit"><b>Requirements:</b> Bachelor or master in informatics, computer or electrical engineering. Soldering skills and basic hardware knowledge.</div></div>
+      <div class="sal ">from 2.800 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 18 Dec 2026<br>Gratkorn near Graz · via nxp.myworkdayjobs.com</div>
+      <div class="st"><select class="status" data-id="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--V-V-and-LAB-support--m-f-d-_R-10068078-1" aria-label="Status for Internship: V&amp;V and LAB support"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7927850" target="_blank" rel="noopener">Pflichtpraktikant:in im Bereich HR Governance &amp; HR IT Governance</a><div class="co">ÖBB-BCC GmbH</div><div class="note">Mandatory internship, 38.5 h/week.</div><span class="tag">Internship</span> <span class="tag">Public</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Develop HR IT processes and governance structures, analyse workflows and prepare evaluations.<div class="nofit"><b>Requirements:</b> Studies in business informatics, business, HR or similar. Good Excel and PowerPoint skills.</div></div>
+      <div class="sal ">1.226 – 1.557 gross/month<small>as stated in the ad</small></div>
+      <div class="meta">Posted 17 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7927850" aria-label="Status for Pflichtpraktikant:in im Bereich HR Governance &amp; HR IT Governance"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7925984" target="_blank" rel="noopener">Praktikant:innen im Bereich IT und Telekommunikation</a><div class="co">ÖBB-Infrastruktur AG</div><div class="note">Summer months 2027, 38.5 h/week.</div><span class="tag">Summer 2027</span> <span class="tag">Public</span> <span class="tag">IT, Cloud &amp; Security</span></div>
+      <div class="why"><b>Tasks:</b> Support an IT team in projects and internal processes.<div class="nofit"><b>Requirements:</b> Bachelor or master with an IT focus.</div></div>
+      <div class="sal ">1.557 – 1.700 gross/month<small>mandatory internship from 1.557, voluntary summer job 1.700</small></div>
+      <div class="meta">Posted 16 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7925984" aria-label="Status for Praktikant:innen im Bereich IT und Telekommunikation"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7925486" target="_blank" rel="noopener">Praktikant:innen im Bereich Projektmanagement und Innovation</a><div class="co">ÖBB-Infrastruktur AG</div><div class="note">Summer months 2027, 38.5 h/week.</div><span class="tag">Summer 2027</span> <span class="tag">Public</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Support a project and innovation team.<div class="nofit"><b>Requirements:</b> Bachelor or master with a focus on project management.</div></div>
+      <div class="sal ">from 1.557 gross/month<small>as stated on karriere.at</small></div>
+      <div class="meta">Posted 16 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7925486" aria-label="Status for Praktikant:innen im Bereich Projektmanagement und Innovation"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://www.karriere.at/jobs/7924343" target="_blank" rel="noopener">FH-/Uni-Praktikant:in IT Strategy und Transformation</a><div class="co">Erste Bank</div><div class="note">Start February 2027, 12 months, 25 to 30 h/week.</div><span class="tag">Internship</span> <span class="tag">Banks &amp; Insurance</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Coordinate IT initiatives, prepare data and KPIs, and find processes that can be automated with AI tools.<div class="nofit"><b>Requirements:</b> Current studies in computer science, software engineering, data science or AI. Good German, conversational English.</div></div>
+      <div class="sal ">from 2.745 gross/month<small>full-time basis; not for mandatory FH internships</small></div>
+      <div class="meta">Posted 14 Dec 2026<br>Vienna · via karriere.at</div>
+      <div class="st"><select class="status" data-id="https://www.karriere.at/jobs/7924343" aria-label="Status for FH-/Uni-Praktikant:in IT Strategy und Transformation"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.apple.com/en-us/details/200689711/internship-software-engineering-ai-assisted-baseband-debugging-evaluation-wte" target="_blank" rel="noopener">Internship - Software Engineering - AI-Assisted Baseband Debugging Evaluation</a><div class="co">Apple</div><div class="note">40 h/week.</div><span class="tag">Internship</span> <span class="tag">Semiconductors</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Build a framework that compares ways of using large language models to debug baseband software.<div class="nofit"><b>Requirements:</b> Software development, for example Swift or C/C++, basics of LLMs, git. Fluent English; German is not required.</div></div>
+      <div class="sal ">Not stated<small>No figure in the ad</small></div>
+      <div class="meta">Posted 10 Dec 2026<br>Munich · via jobs.apple.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.apple.com/en-us/details/200689711/internship-software-engineering-ai-assisted-baseband-debugging-evaluation-wte" aria-label="Status for Internship - Software Engineering - AI-Assisted Baseband Debugging Evaluation"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Ferialpraktikum-Summer-Internship-at-NXP-Austria---Gratkorn-Graz--m-f-d-_R-10068204-1" target="_blank" rel="noopener">Ferialpraktikum/Summer Internship</a><div class="co">NXP Semiconductors Austria</div><div class="note">At least 6 weeks between June and September. Apply by 31 Jan 2027.</div><span class="tag">Summer 2027</span> <span class="tag">Semiconductors</span> <span class="tag">Several areas (IT possible)</span></div>
+      <div class="why"><b>Tasks:</b> Open application for summer jobs in hardware and software development.<div class="nofit"><b>Requirements:</b> Students, software development and informatics are named. Motivation letter, CV and certificates.</div></div>
+      <div class="sal ">from 2.100 gross/month<small>as stated in the ad</small></div>
+      <div class="meta">Posted 27 Nov 2026<br><b class="flag">Apply by 31 Jan 2027</b><br>Gratkorn near Graz · via nxp.myworkdayjobs.com</div>
+      <div class="st"><select class="status" data-id="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Ferialpraktikum-Summer-Internship-at-NXP-Austria---Gratkorn-Graz--m-f-d-_R-10068204-1" aria-label="Status for Ferialpraktikum/Summer Internship"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.infineon.com/careers/job/563808972409303" target="_blank" rel="noopener">Internship - AMS System-Level Simulation and AI Automation</a><div class="co">Infineon Technologies Austria</div><div class="note">At least 12 months, part-time.</div><span class="tag">Internship</span> <span class="tag">Semiconductors</span> <span class="tag">Hardware &amp; Embedded</span></div>
+      <div class="why"><b>Tasks:</b> Develop simulation models for automotive chips, automation scripts and AI-supported workflows.<div class="nofit"><b>Requirements:</b> Bachelor studies in software, computer or electrical engineering. Basic electronics and Python.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry), group B for bachelor students</small></div>
+      <div class="meta">Posted 24 Nov 2026<br>Villach · via jobs.infineon.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.infineon.com/careers/job/563808972409303" aria-label="Status for Internship - AMS System-Level Simulation and AI Automation"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.infineon.com/careers/job/563808971991729" target="_blank" rel="noopener">Ferial-/Pflichtpraktikum Sommer 2027</a><div class="co">Infineon Technologies Austria</div><div class="note">At least 1 month between July and September. Answers by the end of April 2027.</div><span class="tag">Summer 2027</span> <span class="tag">Semiconductors</span> <span class="tag">Several areas (IT possible)</span></div>
+      <div class="why"><b>Tasks:</b> Summer job in different areas of a chip company.<div class="nofit"><b>Requirements:</b> Students with a technical or scientific focus.</div></div>
+      <div class="sal ">from 1.163 gross/month<small>lowest level on karriere.at, depends on education</small></div>
+      <div class="meta">Posted 28 Oct 2026<br>Villach / Klagenfurt / Graz / Linz / Innsbruck · via jobs.infineon.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.infineon.com/careers/job/563808971991729" aria-label="Status for Ferial-/Pflichtpraktikum Sommer 2027"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.infineon.com/careers/job/563808972247374" target="_blank" rel="noopener">Internship - Data Analyst and Lab Assistant</a><div class="co">Infineon Technologies Austria</div><div class="note">At least 12 months, part-time or full-time; office and cleanroom.</div><span class="tag">Internship</span> <span class="tag">Semiconductors</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Analyse large data sets and carry out simple experiments on wafer carriers.<div class="nofit"><b>Requirements:</b> Studies in data management, AI, physics, chemistry or similar. Good Excel and English.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry), group B for bachelor students</small></div>
+      <div class="meta">Posted 27 Oct 2026<br>Villach · via jobs.infineon.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.infineon.com/careers/job/563808972247374" aria-label="Status for Internship - Data Analyst and Lab Assistant"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.infineon.com/careers/job/563808971620935" target="_blank" rel="noopener">Internship - Software Developer for Test Engineering</a><div class="co">Infineon Technologies Austria</div><div class="note">At least 12 months, part-time, on site.</div><span class="tag">Internship</span> <span class="tag">Semiconductors</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Automate test and measurement procedures and convert existing macros to Python.<div class="nofit"><b>Requirements:</b> Studies in informatics, electronics or similar. Solid Python or C++. Fluent English; German is a plus.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry), group B for bachelor students</small></div>
+      <div class="meta">Posted 26 Oct 2026<br>Villach · via jobs.infineon.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.infineon.com/careers/job/563808971620935" aria-label="Status for Internship - Software Developer for Test Engineering"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--Secure-Firmware-Development--m-f-d-_R-10066772" target="_blank" rel="noopener">Internship: Secure Firmware Development</a><div class="co">NXP Semiconductors Austria</div><div class="note">At least 15 h/week, better 20 h.</div><span class="tag">Student job</span> <span class="tag">Semiconductors</span> <span class="tag">Hardware &amp; Embedded</span></div>
+      <div class="why"><b>Tasks:</b> Help to develop and test firmware for security modules and cryptographic services for connected devices.<div class="nofit"><b>Requirements:</b> Bachelor or master in computer science, cybersecurity or similar. Good C skills. Very good English.</div></div>
+      <div class="sal ">from 2.800 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 16 Oct 2026<br>Gratkorn near Graz · via nxp.myworkdayjobs.com</div>
+      <div class="st"><select class="status" data-id="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--Secure-Firmware-Development--m-f-d-_R-10066772" aria-label="Status for Internship: Secure Firmware Development"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.infineon.com/careers/job/563808972165821" target="_blank" rel="noopener">Internship - AI and Machine Learning Software Engineering</a><div class="co">Infineon Technologies Austria</div><div class="note">At least 12 months, part-time or full-time, on site.</div><span class="tag">Internship</span> <span class="tag">Semiconductors</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Build Python desktop tools for engineers with AI features such as data extraction from documents.<div class="nofit"><b>Requirements:</b> Current master studies in computer science, software engineering, data science or AI. Strong Python. Good English.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry), group D for master students</small></div>
+      <div class="meta">Posted 13 Oct 2026<br>Villach · via jobs.infineon.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.infineon.com/careers/job/563808972165821" aria-label="Status for Internship - AI and Machine Learning Software Engineering"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--Digital-Design-Team-Support--m-f-d-_R-10064594" target="_blank" rel="noopener">Internship: Digital Design Team Support</a><div class="co">NXP Semiconductors Austria</div><div class="note">At least 20 h/week, more than 6 months.</div><span class="tag">Student job</span> <span class="tag">Semiconductors</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Develop a software platform for continuous integration and a command line tool for FPGA prototypes.<div class="nofit"><b>Requirements:</b> Studies in software development or informatics. Linux, scripting, C and Python, Git. Fluent English.</div></div>
+      <div class="sal ">from 2.800 gross/month<small>full-time basis</small></div>
+      <div class="meta">Posted 24 Jul 2026<br>Gratkorn near Graz · via nxp.myworkdayjobs.com</div>
+      <div class="st"><select class="status" data-id="https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--Digital-Design-Team-Support--m-f-d-_R-10064594" aria-label="Status for Internship: Digital Design Team Support"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.infineon.com/careers/job/563808969442494" target="_blank" rel="noopener">Bachelor Thesis - Artificial Intelligence in Microcontroller</a><div class="co">Infineon Technologies Austria</div><div class="note">At least 6 months, part-time.</div><span class="tag">Internship</span> <span class="tag">Semiconductors</span> <span class="tag">AI &amp; Data</span></div>
+      <div class="why"><b>Tasks:</b> Develop and train algorithms, optimise models for small hardware and test prototypes.<div class="nofit"><b>Requirements:</b> Bachelor studies from the 5th semester in information technology, electrical engineering or similar. Fluent English.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry), group B for bachelor students</small></div>
+      <div class="meta">Posted 19 Jun 2026<br>Villach · via jobs.infineon.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.infineon.com/careers/job/563808969442494" aria-label="Status for Bachelor Thesis - Artificial Intelligence in Microcontroller"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://careers.gehealthcare.com/global/en/job/R4050795/Internship-Software-Engineer-2-months" target="_blank" rel="noopener">Internship Software Engineer (2 months)</a><div class="co">GE HealthCare</div><div class="note">About 2 months in summer.</div><span class="tag">Summer 2027</span> <span class="tag">Health</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Develop an automated test framework for smartphones in C#/.NET with its own user interface.<div class="nofit"><b>Requirements:</b> Studies in software engineering or computer science. Basics of C# and object-oriented programming. Good English.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry)</small></div>
+      <div class="meta">Posting date not shown<br>Zipf, Upper Austria · via careers.gehealthcare.com</div>
+      <div class="st"><select class="status" data-id="https://careers.gehealthcare.com/global/en/job/R4050795/Internship-Software-Engineer-2-months" aria-label="Status for Internship Software Engineer (2 months)"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://careers.gehealthcare.com/global/en/job/R4050564/Internship-Software-Engineer-Testautomatisierung-2-months" target="_blank" rel="noopener">Internship Software Engineer - Testautomatisierung (2 months)</a><div class="co">GE HealthCare</div><div class="note">About 2 months in summer.</div><span class="tag">Summer 2027</span> <span class="tag">Health</span> <span class="tag">Software Development</span></div>
+      <div class="why"><b>Tasks:</b> Run automated tests, evaluate the results and improve the test methods.<div class="nofit"><b>Requirements:</b> Studies in software engineering or computer science. C#, C/C++, .NET or HTML are a plus. Good English.</div></div>
+      <div class="sal ">Not stated<small>Collective agreement (electronics industry)</small></div>
+      <div class="meta">Posting date not shown<br>Zipf, Upper Austria · via careers.gehealthcare.com</div>
+      <div class="st"><select class="status" data-id="https://careers.gehealthcare.com/global/en/job/R4050564/Internship-Software-Engineer-Testautomatisierung-2-months" aria-label="Status for Internship Software Engineer - Testautomatisierung (2 months)"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.ait.ac.at/Job/273518" target="_blank" rel="noopener">Working Student</a><div class="co">AIT – AI:AT AI Factory Austria</div><div class="note">20 h/week, 6 months, start now.</div><span class="tag">Student job</span> <span class="tag">Research</span> <span class="tag">Digital Product &amp; Projects</span></div>
+      <div class="why"><b>Tasks:</b> Coordinate small projects, prepare reports, support daily operation and improve digital tools and dashboards.<div class="nofit"><b>Requirements:</b> Enrolled at a university or FH. Excel and Power Query. Professional English, good German.</div></div>
+      <div class="sal ">from 2.776 gross/month<small>38.864 per year, full-time basis, 20 h/week</small></div>
+      <div class="meta">Posting date not shown<br>Vienna · via jobs.ait.ac.at</div>
+      <div class="st"><select class="status" data-id="https://jobs.ait.ac.at/Job/273518" aria-label="Status for Working Student"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div><div class="row ">
+      <div class="title"><a href="https://jobs.voestalpine.com/index.php?ac=jobad&amp;id=22212" target="_blank" rel="noopener">Study &amp; Work On-Site Support</a><div class="co">voestalpine group-IT</div><div class="note">Part-time, start as soon as possible.</div><span class="tag">Student job</span> <span class="tag">Industry</span> <span class="tag">IT, Cloud &amp; Security</span></div>
+      <div class="why"><b>Tasks:</b> Look after IT workplaces, install hardware and software and give second-level support.<div class="nofit"><b>Requirements:</b> FH or university studies with an IT focus. VMware and network basics are a plus. Driving licence B.</div></div>
+      <div class="sal ">Not stated<small>No figure read in the ad</small></div>
+      <div class="meta">Posting date not shown<br>Donawitz / Böhlerwerk, Styria and Lower Austria · via jobs.voestalpine.com</div>
+      <div class="st"><select class="status" data-id="https://jobs.voestalpine.com/index.php?ac=jobad&amp;id=22212" aria-label="Status for Study &amp; Work On-Site Support"><option value="" selected="">Not applied</option><option value="prepared">Prepared</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select></div>
+    </div></div>
+  <details class="removed" hidden=""><summary id="remsum">Removed so far (0)</summary><div id="remlist"><p class="shown">Nothing removed yet.</p></div></details>
+  <details class="searched"><summary id="srcsum">Sources (6): 6 read · 0 not readable · 0 not read</summary><div id="srclist"><table class="src"><tbody><tr><th>Nr</th><th>Source</th><th>Status</th><th>Note</th></tr><tr><td>1</td><td><a href="https://www.karriere.at/jobs/" target="_blank" rel="noopener">karriere.at</a></td><td><span class="pill read">read</span></td><td>36 searches (12 keywords for Vienna, Lower Austria and Linz), 368 ads, all complete.</td></tr><tr><td>2</td><td><a href="https://www.jobs.at" target="_blank" rel="noopener">jobs.at</a></td><td><span class="pill read">read</span></td><td>36 searches (same keywords for Vienna, Krems and Linz, 50 km), 253 ads, all complete. In the Krems area nothing in software.</td></tr><tr><td>3</td><td><a href="https://jobs.infineon.com" target="_blank" rel="noopener">Infineon</a></td><td><span class="pill read">read</span></td><td>24 student posts in Austria, the ones on software, data and AI taken.</td></tr><tr><td>4</td><td><a href="https://nxp.myworkdayjobs.com/careers" target="_blank" rel="noopener">NXP Austria</a></td><td><span class="pill read">read</span></td><td>10 student posts, 5 taken.</td></tr><tr><td>5</td><td><a href="https://careers.gehealthcare.com" target="_blank" rel="noopener">GE HealthCare Zipf</a></td><td><span class="pill read">read</span></td><td>2 software internships.</td></tr><tr><td>6</td><td>Other employer sites</td><td><span class="pill read">read</span></td><td>Apple, AIT and voestalpine from the lists read this morning.</td></tr></tbody></table></div></details>
+  <footer id="foot">The status you choose is saved only in this browser. Salaries in EUR, gross, as stated in the ad. Left out: posts for school pupils only, for students of other named courses, in gambling, and posts without an IT link.</footer>
+</div>
+
+<!--
+  THIS FILE IS DESIGN AND OUTPUT ONLY
+  It contains no search rules, no whitelist, no profile. Those live in SEARCH_RULES.md and PROFILE.md.
+  Each run fills ONE place: the JSON block with id="DATA" below. Code and layout stay untouched.
+  meta     title, lede, fitLegend, fitHelp (object: one hover text per fit value), footer (free text), salaryFloor, salaryTarget (numbers or null), currency, locale, max (number or null),
+           employers, fields (arrays: the filter chips in this order)
+  run      current, previous (YYYY-MM-DD), checked (text). NEW = job.first > run.previous
+  jobs[]   co, title, loc, emp (employer category), field (field category), fit (A+|A-|B|C|D), min, max (yearly numbers or null), sal (line 1 monthly, line 2 yearly, optional line 3 extras; European style, no € sign, "min." for minimums), sal_ad (wording of the ad, kept for reference), posted (YYYY-MM-DD or null),
+           url, note, why (what fits), whynot (what does not fit, optional), first (YYYY-MM-DD); optional core (true = core-profile match, shown as ★), cu (employer-site link), cu_ok (true when confirmed there),
+           status ("applied"|"interview"|"rejected"|"prepared", preset from APPLICATIONS.md)
+  removed[]  {"date","text"} newest first
+  sources[]  {"nr","name","url","status":"read"|"not readable"|"not read","note"} one row per whitelist row of the rules
+  The page warns about duplicates, missing fields, unknown fit values, more roles than meta.max and sources still "not read".
+-->
+<script type="application/json" id="DATA">
+{
+ "meta": {
+  "title": "Student Job List – Software & IT",
+  "lede": "Internships, summer jobs, student jobs and two entry-level jobs in software and IT, for a student of Informatics at IMC Krems with fluent German. No rating; search of 30 December 2026.",
+  "fitLegend": "",
+  "footer": "Salaries in EUR, gross, as stated in the ad. Left out: posts for school pupils only, for students of other named courses, in gambling, and posts without an IT link.",
+  "salaryFloor": null,
+  "salaryTarget": null,
+  "currency": "€",
+  "locale": "en-GB",
+  "max": null,
+  "employers": [
+   "Banks & Insurance",
+   "Consulting",
+   "Health",
+   "Industry",
+   "Other",
+   "Public",
+   "Research",
+   "Semiconductors",
+   "Telecom"
+  ],
+  "fields": [
+   "Software Development",
+   "AI & Data",
+   "IT, Cloud & Security",
+   "Digital Product & Projects",
+   "Hardware & Embedded",
+   "Several areas (IT possible)"
+  ]
+ },
+ "run": {
+  "current": "2026-12-30",
+  "previous": "",
+  "checked": "30 Dec 2026"
+ },
+ "jobs": [
+  {
+   "co": "Becton Dickinson Austria",
+   "title": "Summer Internships in the Medical Device Software Industry",
+   "loc": "Vienna",
+   "emp": "Health",
+   "field": "Software Development",
+   "fit": "Internship",
+   "min": 22400,
+   "max": 30800,
+   "sal": "1.600 – 2.200 gross/month\nas stated in the ad",
+   "sal_ad": "",
+   "posted": "2026-12-23",
+   "url": "https://www.karriere.at/jobs/10042740",
+   "note": "2 to 6 months, arranged individually; partly home office.",
+   "why": "Develop software components in C#, Angular or React, evaluate frameworks, build automated tests or work on requirements.",
+   "whynot": "Current bachelor or master in computer science with at least 4 completed semesters. Very good English; German is a plus.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "KPMG Österreich",
+   "title": "Praktikum ServiceNow Developer",
+   "loc": "Vienna / Linz",
+   "emp": "Consulting",
+   "field": "Software Development",
+   "fit": "Internship",
+   "min": 22400,
+   "max": 32900,
+   "sal": "1.600 – 2.350 gross/month\nfull-time basis, overtime paid",
+   "sal_ad": "",
+   "posted": "2026-12-22",
+   "url": "https://www.karriere.at/jobs/7914293",
+   "note": "6 months full-time, start now; may lead to a permanent job.",
+   "why": "Build automated workflows and integrations with JavaScript and REST APIs; first projects with generative AI and AI agents.",
+   "whynot": "Advanced studies with an IT or programming focus and solid programming skills. German C1, English B2.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "KPMG Österreich",
+   "title": "Praktikum Technology Consulting mit möglichem Berufseinstieg",
+   "loc": "Vienna / Linz",
+   "emp": "Consulting",
+   "field": "Digital Product & Projects",
+   "fit": "Internship",
+   "min": 22400,
+   "max": 32900,
+   "sal": "1.600 – 2.350 gross/month\nfull-time basis, overtime paid",
+   "sal_ad": "",
+   "posted": "2026-12-26",
+   "url": "https://www.karriere.at/jobs/7868518",
+   "note": "6 months, preferably full-time, start now.",
+   "why": "Work on IT consulting projects in AI, automation, IT architecture, data and cybersecurity.",
+   "whynot": "Advanced bachelor or master in computer science, business informatics or IT management. Very good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "KPMG Österreich",
+   "title": "Junior Cloud Engineer (Praktikum oder Direkteinstieg)",
+   "loc": "Vienna",
+   "emp": "Consulting",
+   "field": "IT, Cloud & Security",
+   "fit": "Internship",
+   "min": 22400,
+   "max": 32900,
+   "sal": "1.600 – 2.350 gross/month\ninternship; graduates start from 47.950 per year",
+   "sal_ad": "",
+   "posted": "2026-12-23",
+   "url": "https://www.karriere.at/jobs/7931756",
+   "note": "Full-time, start now.",
+   "why": "Provide and maintain Azure resources with a focus on AI infrastructure, automate operations and deploy cloud workloads.",
+   "whynot": "Bachelor or master in software engineering or computer science finished or nearly finished. Advanced knowledge of AWS, GCP or Azure, networks and containers. Very good German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Erste Bank",
+   "title": "Internship Digital Platforms",
+   "loc": "Vienna",
+   "emp": "Banks & Insurance",
+   "field": "Digital Product & Projects",
+   "fit": "Internship",
+   "min": 38430,
+   "max": null,
+   "sal": "from 2.745 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-27",
+   "url": "https://www.karriere.at/jobs/7922651",
+   "note": "Start February 2027, 12 months, 30 h/week.",
+   "why": "Analyse customer journeys of the George app and build prototypes with generative AI, AI agents and agentic coding.",
+   "whynot": "Current studies, for example computer science. Hands-on AI projects. Fluent German or English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Erste Bank",
+   "title": "FH-/Uni-Praktikant:in AI Office",
+   "loc": "Vienna",
+   "emp": "Banks & Insurance",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": 38430,
+   "max": null,
+   "sal": "from 2.745 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-21",
+   "url": "https://www.karriere.at/jobs/7920791",
+   "note": "Start February 2027, 12 months, 30 h/week.",
+   "why": "Support the AI strategy, research use cases, create learning material and help with AI projects.",
+   "whynot": "Current studies in AI, data science or computer science; a portfolio of own AI work is part of the application. Very good German, good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Erste Bank",
+   "title": "FH-/Uni-Praktikant:in Digital Platforms - Daily und Digital Banking",
+   "loc": "Vienna",
+   "emp": "Banks & Insurance",
+   "field": "Digital Product & Projects",
+   "fit": "Internship",
+   "min": 38430,
+   "max": null,
+   "sal": "from 2.745 gross/month\nfull-time basis; not for mandatory FH internships",
+   "sal_ad": "",
+   "posted": "2026-12-26",
+   "url": "https://www.karriere.at/jobs/7922258",
+   "note": "Start February or March 2027, 12 months, 30 h/week.",
+   "why": "Support product owners, develop digital solutions further, analyse market trends and work on cross-team projects.",
+   "whynot": "Current studies in business, computer science, data science or AI. Practice with LLMs. Very good German, good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Erste Bank",
+   "title": "FH-/Uni-Praktikant:in IT Strategy und Transformation",
+   "loc": "Vienna",
+   "emp": "Banks & Insurance",
+   "field": "Digital Product & Projects",
+   "fit": "Internship",
+   "min": 38430,
+   "max": null,
+   "sal": "from 2.745 gross/month\nfull-time basis; not for mandatory FH internships",
+   "sal_ad": "",
+   "posted": "2026-12-14",
+   "url": "https://www.karriere.at/jobs/7924343",
+   "note": "Start February 2027, 12 months, 25 to 30 h/week.",
+   "why": "Coordinate IT initiatives, prepare data and KPIs, and find processes that can be automated with AI tools.",
+   "whynot": "Current studies in computer science, software engineering, data science or AI. Good German, conversational English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Bosch-Gruppe Österreich",
+   "title": "Praktikum UX/UI Design",
+   "loc": "Vienna",
+   "emp": "Industry",
+   "field": "Digital Product & Projects",
+   "fit": "Internship",
+   "min": 38948,
+   "max": 38948,
+   "sal": "2.782 gross/month\n38.948 per year, full-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-27",
+   "url": "https://www.karriere.at/jobs/7927838",
+   "note": "At least 12 months, from 20 h/week.",
+   "why": "Design user interfaces and interaction concepts for engineering software and improve its usability.",
+   "whynot": "Enrolled for the whole period, for example in media informatics or human-computer interaction. UX experience and prototyping tools such as Figma. Fluent German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Bosch-Gruppe Österreich",
+   "title": "Praktikum im technischen Projekt- & Qualitätsmanagement",
+   "loc": "Vienna",
+   "emp": "Industry",
+   "field": "Digital Product & Projects",
+   "fit": "Internship",
+   "min": 38948,
+   "max": 38948,
+   "sal": "2.782 gross/month\n38.948 per year, full-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-23",
+   "url": "https://www.karriere.at/jobs/7931294",
+   "note": "At least 12 months, from 20 h/week.",
+   "why": "Support software projects for assisted driving with planning, status reports, test coordination and dashboards.",
+   "whynot": "Enrolled for the whole period in technical computer science, electronics or similar. Fluent German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Bosch-Gruppe Österreich",
+   "title": "Praktikum Hardware Erprobungsdatenverwaltung",
+   "loc": "Vienna",
+   "emp": "Industry",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": 38948,
+   "max": 38948,
+   "sal": "2.782 gross/month\n38.948 per year, full-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-30",
+   "url": "https://www.karriere.at/jobs/7922684",
+   "note": "At least 12 months, from 20 h/week.",
+   "why": "Process and link hardware test data of control units and work with the test teams abroad.",
+   "whynot": "Enrolled for the whole period in IT, business informatics or electrical engineering. Databases, AI for data processing or Power BI are a plus. Fluent German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Deutsche Telekom Cyber Security Austria",
+   "title": "Praktikum im Cyber Defense",
+   "loc": "Vienna",
+   "emp": "Telecom",
+   "field": "IT, Cloud & Security",
+   "fit": "Internship",
+   "min": 35658,
+   "max": null,
+   "sal": "from 2.547 gross/month\n35.658 per year, full-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-18",
+   "url": "https://www.karriere.at/jobs/7929164",
+   "note": "At least 4 months, flexible start.",
+   "why": "Support security analysts and engineers in monitoring, incident response and threat intelligence, with small projects of your own.",
+   "whynot": "Current studies in IT security, cyber security or a related subject. Very good German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "KPMG Österreich",
+   "title": "Praktikum Client & M365 Administration",
+   "loc": "Linz",
+   "emp": "Consulting",
+   "field": "IT, Cloud & Security",
+   "fit": "Internship",
+   "min": 22400,
+   "max": 32900,
+   "sal": "1.600 – 2.350 gross/month\nfull-time basis, overtime paid",
+   "sal_ad": "",
+   "posted": "2026-12-23",
+   "url": "https://www.karriere.at/jobs/7931582",
+   "note": "6 months full-time, start now.",
+   "why": "Administer Windows and iOS devices with Microsoft Intune, distribute applications and give second-level support.",
+   "whynot": "Basic IT knowledge and first Microsoft 365 experience; PowerShell is a plus. Good German.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Octapharma",
+   "title": "FH-Pflichtpraktikant - IT-Service Desk - SS 2027",
+   "loc": "Vienna",
+   "emp": "Health",
+   "field": "IT, Cloud & Security",
+   "fit": "Internship",
+   "min": 28700,
+   "max": null,
+   "sal": "from 2.050 gross/month\nas stated on karriere.at",
+   "sal_ad": "",
+   "posted": "2026-12-28",
+   "url": "https://www.karriere.at/jobs/7907489",
+   "note": "1 Feb to 31 Jul 2027, 38 h/week; only for mandatory FH internships.",
+   "why": "Handle IT support requests, set up workplaces, maintain the IT documentation and help with IT projects.",
+   "whynot": "FH studies in computer science or IT with a mandatory internship in the summer semester. Very good German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Oesterreichische Nationalbank",
+   "title": "Praktikum in der Zahlungssystem- und IT-Aufsicht",
+   "loc": "Vienna",
+   "emp": "Public",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": 28896,
+   "max": null,
+   "sal": "from 2.064 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-28",
+   "url": "https://www.karriere.at/jobs/7899301",
+   "note": "From July 2027 for 6 months, 50 to 100 %.",
+   "why": "Analyse IT, cyber and AI risks of banks, clean data with Python, SQL or R and build dashboards.",
+   "whynot": "Current studies in computer science, data science or statistics. German C1, good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "UniCredit Bank Austria",
+   "title": "Praktikant:in im Bereich Finance - Data & Statistical Reporting",
+   "loc": "Vienna",
+   "emp": "Banks & Insurance",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": 30800,
+   "max": null,
+   "sal": "from 2.200 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-30",
+   "url": "https://www.karriere.at/jobs/7914638",
+   "note": "6 months, start during 2027.",
+   "why": "Work on data projects of the finance department, write requirements, test and check data quality.",
+   "whynot": "Current studies in finance or IT, ideally business informatics. SQL and programming are a plus. Very good German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "ÖBB-BCC GmbH",
+   "title": "Pflichtpraktikant:in im Bereich HR Governance & HR IT Governance",
+   "loc": "Vienna",
+   "emp": "Public",
+   "field": "Digital Product & Projects",
+   "fit": "Internship",
+   "min": 17164,
+   "max": 21798,
+   "sal": "1.226 – 1.557 gross/month\nas stated in the ad",
+   "sal_ad": "",
+   "posted": "2026-12-17",
+   "url": "https://www.karriere.at/jobs/7927850",
+   "note": "Mandatory internship, 38.5 h/week.",
+   "why": "Develop HR IT processes and governance structures, analyse workflows and prepare evaluations.",
+   "whynot": "Studies in business informatics, business, HR or similar. Good Excel and PowerPoint skills.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Miba AG",
+   "title": "Praktikant:in Digitalisierung",
+   "loc": "Aurachkirchen, Upper Austria",
+   "emp": "Industry",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": 36722,
+   "max": null,
+   "sal": "from 2.623 gross/month\nas stated on jobs.at",
+   "sal_ad": "",
+   "posted": "2026-12-22",
+   "url": "https://www.jobs.at/i/7923200",
+   "note": "At least 6 months, part-time, start now.",
+   "why": "Carry out your own digitalisation projects with Power BI dashboards, automation and AI agents.",
+   "whynot": "Studies in business informatics, data science, digital business or similar. Power BI, Excel and AI tools.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Wacker Neuson",
+   "title": "Studien- oder Abschlussarbeit (Elektronik, Softwareentwicklung, Mechatronik, Simulation)",
+   "loc": "Hörsching near Linz",
+   "emp": "Industry",
+   "field": "Hardware & Embedded",
+   "fit": "Internship",
+   "min": 27860,
+   "max": 27860,
+   "sal": "1.990 gross/month\nas stated in the ad",
+   "sal_ad": "",
+   "posted": "2026-12-28",
+   "url": "https://www.karriere.at/jobs/7723292",
+   "note": "6 months full-time. The ad still names spring 2026 as the start, ask before applying.",
+   "why": "Write a bachelor or master thesis on a development project for construction machines, with a mentor.",
+   "whynot": "Technical studies in the final phase, for example software development. Working German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "voestalpine Stahl GmbH",
+   "title": "Bachelor-, Master- oder Diplomarbeit",
+   "loc": "Linz",
+   "emp": "Industry",
+   "field": "Several areas (IT possible)",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nBonus on completion of the thesis",
+   "sal_ad": "",
+   "posted": "2026-12-29",
+   "url": "https://www.karriere.at/jobs/7880842",
+   "note": "Flexible start; freelance contract.",
+   "why": "Analyse and improve production processes as the subject of your thesis.",
+   "whynot": "Current technical studies, software development is named as one of the subjects.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Infineon Technologies Austria",
+   "title": "Internship - Software Developer for Test Engineering",
+   "loc": "Villach",
+   "emp": "Semiconductors",
+   "field": "Software Development",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry), group B for bachelor students",
+   "sal_ad": "",
+   "posted": "2026-10-26",
+   "url": "https://jobs.infineon.com/careers/job/563808971620935",
+   "note": "At least 12 months, part-time, on site.",
+   "why": "Automate test and measurement procedures and convert existing macros to Python.",
+   "whynot": "Studies in informatics, electronics or similar. Solid Python or C++. Fluent English; German is a plus.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Infineon Technologies Austria",
+   "title": "Internship - AI and Machine Learning Software Engineering",
+   "loc": "Villach",
+   "emp": "Semiconductors",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry), group D for master students",
+   "sal_ad": "",
+   "posted": "2026-10-13",
+   "url": "https://jobs.infineon.com/careers/job/563808972165821",
+   "note": "At least 12 months, part-time or full-time, on site.",
+   "why": "Build Python desktop tools for engineers with AI features such as data extraction from documents.",
+   "whynot": "Current master studies in computer science, software engineering, data science or AI. Strong Python. Good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Infineon Technologies Austria",
+   "title": "Internship: 3rd Party IP Automation using Agentic AI",
+   "loc": "Villach",
+   "emp": "Semiconductors",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry), group B for bachelor students",
+   "sal_ad": "",
+   "posted": "2026-12-21",
+   "url": "https://jobs.infineon.com/careers/job/563808971946727",
+   "note": "12 months, part-time or full-time.",
+   "why": "Improve the delivery flow and data management of purchased chip blocks with agentic AI and check design data.",
+   "whynot": "Studies in computer science or electronic engineering. Good English; German is a plus.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Infineon Technologies Austria",
+   "title": "Internship - AMS System-Level Simulation and AI Automation",
+   "loc": "Villach",
+   "emp": "Semiconductors",
+   "field": "Hardware & Embedded",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry), group B for bachelor students",
+   "sal_ad": "",
+   "posted": "2026-11-24",
+   "url": "https://jobs.infineon.com/careers/job/563808972409303",
+   "note": "At least 12 months, part-time.",
+   "why": "Develop simulation models for automotive chips, automation scripts and AI-supported workflows.",
+   "whynot": "Bachelor studies in software, computer or electrical engineering. Basic electronics and Python.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Infineon Technologies Austria",
+   "title": "Internship - AI Sales Enablement and Digital Transformation",
+   "loc": "Villach",
+   "emp": "Semiconductors",
+   "field": "Digital Product & Projects",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry), group B for bachelor students",
+   "sal_ad": "",
+   "posted": "2026-12-18",
+   "url": "https://jobs.infineon.com/careers/job/563808972560009",
+   "note": "At least 2 years, part-time.",
+   "why": "Evaluate AI tools for the sales team, write prompts and give short training sessions.",
+   "whynot": "Studies in computer science, AI, data science or business informatics. Practice with Copilot or ChatGPT.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Infineon Technologies Austria",
+   "title": "Internship - Data Analyst and Lab Assistant",
+   "loc": "Villach",
+   "emp": "Semiconductors",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry), group B for bachelor students",
+   "sal_ad": "",
+   "posted": "2026-10-27",
+   "url": "https://jobs.infineon.com/careers/job/563808972247374",
+   "note": "At least 12 months, part-time or full-time; office and cleanroom.",
+   "why": "Analyse large data sets and carry out simple experiments on wafer carriers.",
+   "whynot": "Studies in data management, AI, physics, chemistry or similar. Good Excel and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Infineon Technologies Austria",
+   "title": "Bachelor Thesis - Artificial Intelligence in Microcontroller",
+   "loc": "Villach",
+   "emp": "Semiconductors",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry), group B for bachelor students",
+   "sal_ad": "",
+   "posted": "2026-06-19",
+   "url": "https://jobs.infineon.com/careers/job/563808969442494",
+   "note": "At least 6 months, part-time.",
+   "why": "Develop and train algorithms, optimise models for small hardware and test prototypes.",
+   "whynot": "Bachelor studies from the 5th semester in information technology, electrical engineering or similar. Fluent English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Apple",
+   "title": "Internship - Software Engineering - AI-Assisted Baseband Debugging Evaluation",
+   "loc": "Munich",
+   "emp": "Semiconductors",
+   "field": "AI & Data",
+   "fit": "Internship",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nNo figure in the ad",
+   "sal_ad": "",
+   "posted": "2026-12-10",
+   "url": "https://jobs.apple.com/en-us/details/200689711/internship-software-engineering-ai-assisted-baseband-debugging-evaluation-wte",
+   "note": "40 h/week.",
+   "why": "Build a framework that compares ways of using large language models to debug baseband software.",
+   "whynot": "Software development, for example Swift or C/C++, basics of LLMs, git. Fluent English; German is not required.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "BearingPoint",
+   "title": "Ferialpraktikum Software Engineering",
+   "loc": "Vienna / Graz",
+   "emp": "Consulting",
+   "field": "Software Development",
+   "fit": "Summer 2027",
+   "min": 23800,
+   "max": 23800,
+   "sal": "1.700 gross/month\nfor university students",
+   "sal_ad": "",
+   "posted": "2026-12-29",
+   "url": "https://www.karriere.at/jobs/7923068",
+   "note": "At least 6 weeks from summer 2027, full-time.",
+   "why": "Develop software components with Java and cloud services and web interfaces with Angular and TypeScript.",
+   "whynot": "Current studies in computer science or software engineering. Basics of Java or JavaScript and SQL. German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Bosch-Gruppe Österreich",
+   "title": "Ferialpraktikum TU/FH Wien",
+   "loc": "Vienna",
+   "emp": "Industry",
+   "field": "Software Development",
+   "fit": "Summer 2027",
+   "min": 28000,
+   "max": 28000,
+   "sal": "2.000 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-24",
+   "url": "https://www.karriere.at/jobs/7911956",
+   "note": "1 to 3 months, July to September. Apply by 29 Jan 2027.",
+   "why": "Support the development departments with programming, testing and documentation.",
+   "whynot": "Technical studies, computer science is named. C, C++, Java or Python. Fluent German and English.",
+   "first": "2026-12-30",
+   "dl": "2027-01-29"
+  },
+  {
+   "co": "Bosch-Gruppe Österreich",
+   "title": "Ferialpraktikum Uni/FH Linz",
+   "loc": "Linz",
+   "emp": "Industry",
+   "field": "Software Development",
+   "fit": "Summer 2027",
+   "min": 28000,
+   "max": 28000,
+   "sal": "2.000 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-25",
+   "url": "https://www.karriere.at/jobs/7911953",
+   "note": "1 to 3 months, July to September. Apply by 29 Jan 2027.",
+   "why": "Support the development departments with software development, programming and documentation.",
+   "whynot": "Technical studies, computer science is named. C, C++, Java or Python. Fluent German and English.",
+   "first": "2026-12-30",
+   "dl": "2027-01-29"
+  },
+  {
+   "co": "GE HealthCare",
+   "title": "Internship Software Engineer (2 months)",
+   "loc": "Zipf, Upper Austria",
+   "emp": "Health",
+   "field": "Software Development",
+   "fit": "Summer 2027",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry)",
+   "sal_ad": "",
+   "posted": null,
+   "url": "https://careers.gehealthcare.com/global/en/job/R4050795/Internship-Software-Engineer-2-months",
+   "note": "About 2 months in summer.",
+   "why": "Develop an automated test framework for smartphones in C#/.NET with its own user interface.",
+   "whynot": "Studies in software engineering or computer science. Basics of C# and object-oriented programming. Good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "GE HealthCare",
+   "title": "Internship Software Engineer - Testautomatisierung (2 months)",
+   "loc": "Zipf, Upper Austria",
+   "emp": "Health",
+   "field": "Software Development",
+   "fit": "Summer 2027",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nCollective agreement (electronics industry)",
+   "sal_ad": "",
+   "posted": null,
+   "url": "https://careers.gehealthcare.com/global/en/job/R4050564/Internship-Software-Engineer-Testautomatisierung-2-months",
+   "note": "About 2 months in summer.",
+   "why": "Run automated tests, evaluate the results and improve the test methods.",
+   "whynot": "Studies in software engineering or computer science. C#, C/C++, .NET or HTML are a plus. Good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "STRABAG SE",
+   "title": "Ferialpraktikant:in (IT) im Sommer 2027",
+   "loc": "Vienna / Villach / Spittal an der Drau",
+   "emp": "Industry",
+   "field": "IT, Cloud & Security",
+   "fit": "Summer 2027",
+   "min": 24108,
+   "max": 24108,
+   "sal": "1.722 gross/month\nbachelor students; master students 2.182",
+   "sal_ad": "",
+   "posted": "2026-12-20",
+   "url": "https://www.karriere.at/jobs/7919486",
+   "note": "Apply by 31 Jan 2027.",
+   "why": "Get to know one of the IT departments, work on projects and help with organisation.",
+   "whynot": "IT studies from the 2nd semester.",
+   "first": "2026-12-30",
+   "dl": "2027-01-31"
+  },
+  {
+   "co": "ÖBB-Infrastruktur AG",
+   "title": "Praktikant:innen im Bereich IT und Telekommunikation",
+   "loc": "Vienna",
+   "emp": "Public",
+   "field": "IT, Cloud & Security",
+   "fit": "Summer 2027",
+   "min": 21798,
+   "max": 23800,
+   "sal": "1.557 – 1.700 gross/month\nmandatory internship from 1.557, voluntary summer job 1.700",
+   "sal_ad": "",
+   "posted": "2026-12-16",
+   "url": "https://www.karriere.at/jobs/7925984",
+   "note": "Summer months 2027, 38.5 h/week.",
+   "why": "Support an IT team in projects and internal processes.",
+   "whynot": "Bachelor or master with an IT focus.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "ÖBB-Infrastruktur AG",
+   "title": "Praktikant:innen im Bereich Projektmanagement und Innovation",
+   "loc": "Vienna",
+   "emp": "Public",
+   "field": "Digital Product & Projects",
+   "fit": "Summer 2027",
+   "min": 21798,
+   "max": null,
+   "sal": "from 1.557 gross/month\nas stated on karriere.at",
+   "sal_ad": "",
+   "posted": "2026-12-16",
+   "url": "https://www.karriere.at/jobs/7925486",
+   "note": "Summer months 2027, 38.5 h/week.",
+   "why": "Support a project and innovation team.",
+   "whynot": "Bachelor or master with a focus on project management.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Yunex Traffic Austria",
+   "title": "Ferial-/Pflichtpraktikant:innen Tolling 2027",
+   "loc": "Vienna",
+   "emp": "Industry",
+   "field": "Software Development",
+   "fit": "Summer 2027",
+   "min": 15050,
+   "max": 33208,
+   "sal": "1.075 – 2.372 gross/month\ndepends on education, full-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-24",
+   "url": "https://www.karriere.at/jobs/10043191",
+   "note": "July 2027, one month.",
+   "why": "Run software tests and analyse data for toll and traffic control systems.",
+   "whynot": "Studies in computer science, software engineering or similar with programming skills. Good German and English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "ANDRITZ AG",
+   "title": "Ferialpraktikum Wien (ID 23974)",
+   "loc": "Vienna",
+   "emp": "Industry",
+   "field": "Several areas (IT possible)",
+   "fit": "Summer 2027",
+   "min": 36722,
+   "max": 36722,
+   "sal": "2.623 gross/month\n38.5 h/week",
+   "sal_ad": "",
+   "posted": "2026-12-22",
+   "url": "https://www.karriere.at/jobs/7930706",
+   "note": "July and/or August 2027. Apply by 3 Jan 2027.",
+   "why": "Summer job in engineering, production or central departments; IT can be named as the preferred area.",
+   "whynot": "Enrolled student, at least 16 years old, EU citizenship.",
+   "first": "2026-12-30",
+   "dl": "2027-01-03"
+  },
+  {
+   "co": "ANDRITZ Hydro GmbH",
+   "title": "Ferialpraktikum Linz 2027 (ID 24128)",
+   "loc": "Linz",
+   "emp": "Industry",
+   "field": "Several areas (IT possible)",
+   "fit": "Summer 2027",
+   "min": 36722,
+   "max": 36722,
+   "sal": "2.623 gross/month\nwith Matura, 38.5 h/week",
+   "sal_ad": "",
+   "posted": "2026-12-22",
+   "url": "https://www.karriere.at/jobs/7930715",
+   "note": "12 Jul to 3 Sep 2027 in two periods. Apply by 3 Jan 2027.",
+   "why": "Summer job in engineering, production or central departments, mainly technical work.",
+   "whynot": "Enrolled student, at least 16 years old.",
+   "first": "2026-12-30",
+   "dl": "2027-01-03"
+  },
+  {
+   "co": "ABB Machine Automation (B&R)",
+   "title": "Ferialpraktikum 2027",
+   "loc": "Upper Austria and other places in Austria",
+   "emp": "Industry",
+   "field": "Several areas (IT possible)",
+   "fit": "Summer 2027",
+   "min": 35742,
+   "max": 35742,
+   "sal": "2.553 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-18",
+   "url": "https://www.karriere.at/jobs/7928837",
+   "note": "At least 4 weeks between 5 Jul and September 2027, on site. The ad gives the place only as Austria. Apply by 14 Feb 2027.",
+   "why": "In the technical area: projects, programming, tests and documentation.",
+   "whynot": "Current studies or school; name the preferred area and place in the application.",
+   "first": "2026-12-30",
+   "dl": "2027-02-14"
+  },
+  {
+   "co": "TGW Logistics",
+   "title": "Ferialpraktikum 2027",
+   "loc": "Marchtrenk / Wels",
+   "emp": "Industry",
+   "field": "Several areas (IT possible)",
+   "fit": "Summer 2027",
+   "min": 27874,
+   "max": 27874,
+   "sal": "1.991 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-30",
+   "url": "https://www.karriere.at/jobs/7903312",
+   "note": "July or August 2027, 38.5 h/week.",
+   "why": "Support technical, IT, production or commercial teams.",
+   "whynot": "Technical or commercial studies; name the preferred department and whether the internship is mandatory.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Infineon Technologies Austria",
+   "title": "Ferial-/Pflichtpraktikum Sommer 2027",
+   "loc": "Villach / Klagenfurt / Graz / Linz / Innsbruck",
+   "emp": "Semiconductors",
+   "field": "Several areas (IT possible)",
+   "fit": "Summer 2027",
+   "min": 16282,
+   "max": null,
+   "sal": "from 1.163 gross/month\nlowest level on karriere.at, depends on education",
+   "sal_ad": "",
+   "posted": "2026-10-28",
+   "url": "https://jobs.infineon.com/careers/job/563808971991729",
+   "note": "At least 1 month between July and September. Answers by the end of April 2027.",
+   "why": "Summer job in different areas of a chip company.",
+   "whynot": "Students with a technical or scientific focus.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "NXP Semiconductors Austria",
+   "title": "Ferialpraktikum/Summer Internship",
+   "loc": "Gratkorn near Graz",
+   "emp": "Semiconductors",
+   "field": "Several areas (IT possible)",
+   "fit": "Summer 2027",
+   "min": 29400,
+   "max": null,
+   "sal": "from 2.100 gross/month\nas stated in the ad",
+   "sal_ad": "",
+   "posted": "2026-11-27",
+   "url": "https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Ferialpraktikum-Summer-Internship-at-NXP-Austria---Gratkorn-Graz--m-f-d-_R-10068204-1",
+   "note": "At least 6 weeks between June and September. Apply by 31 Jan 2027.",
+   "why": "Open application for summer jobs in hardware and software development.",
+   "whynot": "Students, software development and informatics are named. Motivation letter, CV and certificates.",
+   "first": "2026-12-30",
+   "dl": "2027-01-31"
+  },
+  {
+   "co": "HDI Versicherung AG",
+   "title": "Student Support - IT",
+   "loc": "Vienna",
+   "emp": "Banks & Insurance",
+   "field": "AI & Data",
+   "fit": "Student job",
+   "min": 44142,
+   "max": null,
+   "sal": "from 3.153 gross/month\nfull-time basis, 18.75 h/week",
+   "sal_ad": "",
+   "posted": "2026-12-26",
+   "url": "https://www.karriere.at/jobs/7901869",
+   "note": "18.75 h/week; up to 60 % home office.",
+   "why": "Write Python services and prototypes that connect applications with AI models, and test open-source models on own servers.",
+   "whynot": "Master studies in computer science or data science are named. Python basics, first experience with APIs, Git and CI/CD.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "WFL Millturn Technologies",
+   "title": "Werkstudent Gen AI & Change Management",
+   "loc": "Linz",
+   "emp": "Industry",
+   "field": "AI & Data",
+   "fit": "Student job",
+   "min": 48552,
+   "max": null,
+   "sal": "from 3.468 gross/month\nfull-time basis, 16 to 30 h/week",
+   "sal_ad": "",
+   "posted": "2026-12-30",
+   "url": "https://www.karriere.at/jobs/7929851",
+   "note": "16 to 30 h/week.",
+   "why": "Support the rollout of an AI platform, find use cases, build AI agents and test models.",
+   "whynot": "Business studies with an IT focus from the 3rd semester, for example business informatics. Very good German, good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "AIT – AI:AT AI Factory Austria",
+   "title": "Working Student",
+   "loc": "Vienna",
+   "emp": "Research",
+   "field": "Digital Product & Projects",
+   "fit": "Student job",
+   "min": 38864,
+   "max": null,
+   "sal": "from 2.776 gross/month\n38.864 per year, full-time basis, 20 h/week",
+   "sal_ad": "",
+   "posted": null,
+   "url": "https://jobs.ait.ac.at/Job/273518",
+   "note": "20 h/week, 6 months, start now.",
+   "why": "Coordinate small projects, prepare reports, support daily operation and improve digital tools and dashboards.",
+   "whynot": "Enrolled at a university or FH. Excel and Power Query. Professional English, good German.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "IMS Nanofabrication",
+   "title": "Working Student Master Data Specialist",
+   "loc": "Brunn am Gebirge near Vienna",
+   "emp": "Semiconductors",
+   "field": "AI & Data",
+   "fit": "Student job",
+   "min": 30800,
+   "max": null,
+   "sal": "from 2.200 gross/month\nas stated on karriere.at",
+   "sal_ad": "",
+   "posted": "2026-12-28",
+   "url": "https://www.karriere.at/jobs/7909787",
+   "note": "Part-time.",
+   "why": "Maintain and check technical master data in the ERP system and improve data standards.",
+   "whynot": "The ad asks for a finished bachelor in data science or similar and ERP experience. Excellent English; German preferred.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "EBG MedAustron",
+   "title": "Working Student Technical Documentation",
+   "loc": "Wiener Neustadt, Lower Austria",
+   "emp": "Health",
+   "field": "Digital Product & Projects",
+   "fit": "Student job",
+   "min": 30800,
+   "max": null,
+   "sal": "from 2.200 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-22",
+   "url": "https://www.karriere.at/jobs/7930376",
+   "note": "Part-time.",
+   "why": "Write service documentation for a particle accelerator and transfer it to a documentation system.",
+   "whynot": "Technical studies, technical computer science is named. LaTeX is a plus. Very good German, good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "UNIQA Insurance Group AG",
+   "title": "Werkstudent:in Digital Sales & Datenmanagement",
+   "loc": "Vienna",
+   "emp": "Banks & Insurance",
+   "field": "Digital Product & Projects",
+   "fit": "Student job",
+   "min": 20384,
+   "max": null,
+   "sal": "from 1.456 gross/month\n20.389 per year for 20 h/week",
+   "sal_ad": "",
+   "posted": "2026-12-22",
+   "url": "https://www.karriere.at/jobs/7930514",
+   "note": "20 h/week, start now.",
+   "why": "Clean and align data in several systems, maintain web content and help to build a self-service portal.",
+   "whynot": "Confident with online tools, ideally CMS experience, interest in data and digital processes.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "voestalpine group-IT",
+   "title": "Study & Work On-Site Support",
+   "loc": "Donawitz / Böhlerwerk, Styria and Lower Austria",
+   "emp": "Industry",
+   "field": "IT, Cloud & Security",
+   "fit": "Student job",
+   "min": null,
+   "max": null,
+   "sal": "Not stated\nNo figure read in the ad",
+   "sal_ad": "",
+   "posted": null,
+   "url": "https://jobs.voestalpine.com/index.php?ac=jobad&id=22212",
+   "note": "Part-time, start as soon as possible.",
+   "why": "Look after IT workplaces, install hardware and software and give second-level support.",
+   "whynot": "FH or university studies with an IT focus. VMware and network basics are a plus. Driving licence B.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "NXP Semiconductors Austria",
+   "title": "Internship: Digital Design Team Support",
+   "loc": "Gratkorn near Graz",
+   "emp": "Semiconductors",
+   "field": "Software Development",
+   "fit": "Student job",
+   "min": 39200,
+   "max": null,
+   "sal": "from 2.800 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-07-24",
+   "url": "https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--Digital-Design-Team-Support--m-f-d-_R-10064594",
+   "note": "At least 20 h/week, more than 6 months.",
+   "why": "Develop a software platform for continuous integration and a command line tool for FPGA prototypes.",
+   "whynot": "Studies in software development or informatics. Linux, scripting, C and Python, Git. Fluent English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "NXP Semiconductors Austria",
+   "title": "Internship: Secure Firmware Development",
+   "loc": "Gratkorn near Graz",
+   "emp": "Semiconductors",
+   "field": "Hardware & Embedded",
+   "fit": "Student job",
+   "min": 39200,
+   "max": null,
+   "sal": "from 2.800 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-10-16",
+   "url": "https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--Secure-Firmware-Development--m-f-d-_R-10066772",
+   "note": "At least 15 h/week, better 20 h.",
+   "why": "Help to develop and test firmware for security modules and cryptographic services for connected devices.",
+   "whynot": "Bachelor or master in computer science, cybersecurity or similar. Good C skills. Very good English.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "NXP Semiconductors Austria",
+   "title": "Internship: NFC/RFID tag IC validation using AI",
+   "loc": "Gratkorn near Graz",
+   "emp": "Semiconductors",
+   "field": "Hardware & Embedded",
+   "fit": "Student job",
+   "min": 30800,
+   "max": null,
+   "sal": "from 2.200 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-18",
+   "url": "https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--NFC-RFID-tag-IC-validation-using-AI--f-m-d--_R-10068155",
+   "note": "Hours not stated.",
+   "why": "Automate chip tests with Python and lab equipment and use AI to evaluate the results.",
+   "whynot": "Final year or master in electrical, embedded or computer engineering. Knowledge of circuits and lab equipment, Python.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "NXP Semiconductors Austria",
+   "title": "Internship: V&V and LAB support",
+   "loc": "Gratkorn near Graz",
+   "emp": "Semiconductors",
+   "field": "Hardware & Embedded",
+   "fit": "Student job",
+   "min": 39200,
+   "max": null,
+   "sal": "from 2.800 gross/month\nfull-time basis",
+   "sal_ad": "",
+   "posted": "2026-12-18",
+   "url": "https://nxp.myworkdayjobs.com/careers/job/Gratkorn/Internship--V-V-and-LAB-support--m-f-d-_R-10068078-1",
+   "note": "15 to 20 h/week.",
+   "why": "Operate automated measurement setups for radio chips, solder and look after the lab.",
+   "whynot": "Bachelor or master in informatics, computer or electrical engineering. Soldering skills and basic hardware knowledge.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Tamburi Holding",
+   "title": "Junior-Softwareentwickler – Java, Angular & Android",
+   "loc": "Vienna",
+   "emp": "Other",
+   "field": "Software Development",
+   "fit": "Entry level",
+   "min": 45738,
+   "max": null,
+   "sal": "from 3.267 gross/month\nfull-time basis, more possible",
+   "sal_ad": "",
+   "posted": "2026-12-21",
+   "url": "https://www.karriere.at/jobs/10042621",
+   "note": "Permanent, full-time, hybrid.",
+   "why": "Develop features for the backend in Java and Spring Boot and the web interface in Angular, write tests and connect REST interfaces.",
+   "whynot": "Technical education finished or soon finished. Basics of Java or Kotlin, SQL and Git. German and English B2.",
+   "first": "2026-12-30",
+   "dl": null
+  },
+  {
+   "co": "Senacor Technologies",
+   "title": "Junior Java Developer",
+   "loc": "Vienna",
+   "emp": "Consulting",
+   "field": "Software Development",
+   "fit": "Entry level",
+   "min": 45738,
+   "max": null,
+   "sal": "from 3.267 gross/month\ncollective-agreement minimum, 14 payments",
+   "sal_ad": "",
+   "posted": "2026-12-30",
+   "url": "https://www.karriere.at/jobs/10042522",
+   "note": "Permanent, full-time; home office possible.",
+   "why": "Develop, test and document business software with Java.",
+   "whynot": "Finished degree in computer science or similar, so only after graduation. Good German.",
+   "first": "2026-12-30",
+   "dl": null
+  }
+ ],
+ "removed": [],
+ "sources": [
+  {
+   "nr": 1,
+   "name": "karriere.at",
+   "url": "https://www.karriere.at/jobs/",
+   "status": "read",
+   "note": "36 searches (12 keywords for Vienna, Lower Austria and Linz), 368 ads, all complete."
+  },
+  {
+   "nr": 2,
+   "name": "jobs.at",
+   "url": "https://www.jobs.at",
+   "status": "read",
+   "note": "36 searches (same keywords for Vienna, Krems and Linz, 50 km), 253 ads, all complete. In the Krems area nothing in software."
+  },
+  {
+   "nr": 3,
+   "name": "Infineon",
+   "url": "https://jobs.infineon.com",
+   "status": "read",
+   "note": "24 student posts in Austria, the ones on software, data and AI taken."
+  },
+  {
+   "nr": 4,
+   "name": "NXP Austria",
+   "url": "https://nxp.myworkdayjobs.com/careers",
+   "status": "read",
+   "note": "10 student posts, 5 taken."
+  },
+  {
+   "nr": 5,
+   "name": "GE HealthCare Zipf",
+   "url": "https://careers.gehealthcare.com",
+   "status": "read",
+   "note": "2 software internships."
+  },
+  {
+   "nr": 6,
+   "name": "Other employer sites",
+   "url": "",
+   "status": "read",
+   "note": "Apple, AIT and voestalpine from the lists read this morning."
+  }
+ ]
+}
+</script>
+<script>
+let D;const W=[];
+try{D=JSON.parse(document.getElementById("DATA").textContent)}catch(e){D={meta:{},run:{},jobs:[],removed:[],sources:[]};W.push("DATA block is not valid JSON: "+e.message)}
+const M=Object.assign({title:"Job Shortlist",lede:"",fitLegend:"",footer:"",salaryFloor:null,salaryTarget:null,currency:"€",locale:"en-GB",max:null},D.meta||{});
+const RUN=Object.assign({current:"",previous:"",checked:""},D.run||{});
+const FITS=["Internship","Summer 2027","Student job","Entry level"];
+const FCLS={"A+":"ap","A-":"am","B":"b","C":"c","D":"d"},flbl=f=>String(f).replace("-","−");
+const ST={"":"Not applied","prepared":"Prepared","applied":"Applied","interview":"Interview","rejected":"Rejected"};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>M.currency+Math.round(n/1000)+"k";
+const dfmt=d=>d?new Date(d+"T12:00:00").toLocaleDateString(M.locale,{day:"numeric",month:"short",year:"numeric"}):"";
+/* location filter: regions are worked out from the text in "loc"; a role with several places belongs to several regions */
+const REG=[
+  ["Linz area",/\blinz\b|leonding|\btraun\b|marchtrenk|\bwels\b|thalheim|hagenberg|pasching|ansfelden|h(ö|oe|o)rsching|sattledt|\bperg\b|schwertberg|zentralraum|central upper austria/i,"Linz and up to about 35 km around it"],
+  ["Vienna area",/vienna|\bwien\b|schwechat|brunn am gebirge|seibersdorf|klosterneuburg|mödling/i,"Vienna and places next to it"],
+  ["Other Austrian cities",/graz|gratkorn|salzburg|villach|aurachkirchen|styria|innsbruck|klagenfurt|eisenstadt|bregenz|dornbirn|st\. ?p(ö|oe)lten|kapfenberg|leoben|zeltweg|mattighofen|munderfing|zipf|vöcklabruck|wolfurt|wernberg|krems|steyr|spittal|lebring|freistadt|gmunden|lambach|st\. martin|lower austria|styria|carinthia|tyrol|vorarlberg|upper austria|places in austria/i,"A fixed place in Austria outside the Linz and Vienna areas"],
+  ["Munich / Germany",/munich|münchen|germany|berlin/i,"Munich and other places in Germany"],
+  ["International",/switzerland|geneva|bern\b|basel|netherlands|noordwijk|hague|amsterdam|france|lyon|paris|caen|italy|frascati|spain|belgium|brussels|leuven|luxembourg|bucharest|darmstadt|london|multiple duty|melaka|ottawa/i,"Outside Austria and Germany"]
+];
+const regOf=l=>REG.filter(([,x])=>x.test(l||"")).map(([n])=>n);
+const topSal=j=>j.max||j.min||0;
+const srcOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return "link"}};
+/* validation */
+const seenU=new Map(),seenT=new Map();
+const J=(D.jobs||[]).map((r,i)=>{
+  const bad=["co","title","url","fit","sal","emp","field"].filter(k=>!r[k]);
+  if(bad.length)W.push(`Role ${i+1} (${esc(r.title||r.co||"?")}) is missing: ${bad.join(", ")}`);
+  if(r.fit&&!FITS.includes(r.fit))W.push(`Role ${i+1} (${esc(r.title)}) has fit "${esc(r.fit)}", not a known type`);
+  if(r.emp&&Array.isArray(M.employers)&&M.employers.length&&!M.employers.includes(r.emp))W.push(`Role ${i+1} (${esc(r.title)}) has employer category "${esc(r.emp)}", not in meta.employers`);
+  if(r.field&&Array.isArray(M.fields)&&M.fields.length&&!M.fields.includes(r.field))W.push(`Role ${i+1} (${esc(r.title)}) has field "${esc(r.field)}", not in meta.fields`);
+  const ku=(r.url||""),kt=((r.co||"")+"|"+(r.title||"")+"|"+(r.loc||"")).toLowerCase().replace(/[^a-z0-9|]/g,"");
+  if(ku&&seenU.has(ku))W.push(`Duplicate URL: ${esc(r.title)} and ${esc(seenU.get(ku))}`);else seenU.set(ku,r.title);
+  const hs=srcOf(r.url);if(seenT.has(kt)&&seenT.get(kt)!==hs)W.push(`Same role on two sites: ${esc(r.co)} – ${esc(r.title)} (${esc(seenT.get(kt))} and ${esc(hs)}). Keep one entry`);else seenT.set(kt,hs);
+  const reg=regOf(r.loc);
+  if(!reg.length)W.push(`Role ${i+1} (${esc(r.title)}) has location "${esc(r.loc)}", which fits no region of the location filter`);
+  return {...r,reg,id:r.url||("j"+i),src:srcOf(r.url),isNew:!!RUN.previous&&!!r.first&&r.first>RUN.previous};
+});
+if(M.max&&J.length>M.max)W.push(`${J.length} roles, but the maximum is ${M.max}: prune the weakest Fit C`);
+const pick=(a,k)=>Array.isArray(a)&&a.length?a:[...new Set(J.map(j=>j[k]).filter(Boolean))];
+const EMPS=["All",...pick(M.employers,"emp")],FLDS=["All",...pick(M.fields,"field")];
+let state={emp:"All",field:"All",st:"All",fits:new Set(FITS),locs:new Set(),target:false,onlynew:false,q:"",sort:"posted"};
+let status={};try{status=JSON.parse(localStorage.getItem("studentjobstatus")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("studentjobstatus",JSON.stringify(status))}catch(e){}};
+/* static parts */
+document.title=M.title;h1.textContent=M.title;lede.textContent=M.lede;
+runinfo.textContent=RUN.checked?`Last checked ${RUN.checked} · previous run ${RUN.previous?dfmt(RUN.previous):"none"} · ${J.length}${M.max?" of max. "+M.max:""} roles`:`No run yet · ${J.length}${M.max?" of max. "+M.max:""} roles`;
+if(M.salaryFloor)target.textContent=`Stated ≥ ${fmt(M.salaryFloor)} / year`;else target.hidden=true;
+foot.innerHTML=`The status you choose is saved only in this browser.`+(M.footer?" "+esc(M.footer):"");
+const rem=D.removed||[];
+remsum.textContent=`Removed so far (${rem.length})`;remsum.parentElement.hidden=!rem.length;
+remlist.innerHTML=rem.length?"<ul>"+rem.map(r=>`<li><b>${esc(r.date)}</b> · ${esc(r.text)}</li>`).join("")+"</ul>":'<p class="shown">Nothing removed yet.</p>';
+const S=D.sources||[],cnt=k=>S.filter(s=>s.status===k).length;
+srcsum.textContent=`Sources (${S.length}): ${cnt("read")} read · ${cnt("not readable")} not readable · ${cnt("not read")} not read`;
+const pc={"read":"read","not readable":"nr","not read":"unread"};
+srclist.innerHTML=S.length?`<table class="src"><tr><th>Nr</th><th>Source</th><th>Status</th><th>Note</th></tr>`+S.map(s=>`<tr><td>${esc(s.nr)}</td><td>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}</td><td><span class="pill ${pc[s.status]||"unread"}">${esc(s.status)}</span></td><td>${esc(s.note)}</td></tr>`).join("")+"</table>":"";
+if(S.some(s=>s.status==="not read")&&J.length)W.push(`${cnt("not read")} sources are still marked “not read”: the run is not complete`);
+warn.innerHTML=W.length?`<div class="warn"><b>Data check</b><ul>${W.map(w=>`<li>${w}</li>`).join("")}</ul></div>`:"";
+/* interactive parts */
+const stOf=j=>status[j.id]??j.status??"";
+function chips(){
+  document.getElementById("fitlbl").title=M.fitLegend||"";
+  emps.innerHTML=EMPS.map(c=>`<button class="chip" data-emp="${esc(c)}" aria-pressed="${state.emp===c}">${esc(c)}</button>`).join("");
+  sts.innerHTML=["All",...Object.keys(ST)].map(k=>`<button class="chip" data-st="${esc(k)}" aria-pressed="${state.st===k}">${k==="All"?"All":esc(ST[k])} <span class="cnt">${k==="All"?J.length:J.filter(j=>stOf(j)===k).length}</span></button>`).join("");
+  locs.innerHTML=[["All",null,"All places"],...REG].map(([n,,t])=>{const on=n==="All"?!state.locs.size:state.locs.has(n);return `<button class="chip" data-loc="${esc(n)}" title="${esc(t)}" aria-pressed="${on}">${esc(n)} <span class="cnt">${n==="All"?J.length:J.filter(j=>j.reg.includes(n)).length}</span></button>`}).join("");
+  flds.innerHTML=FLDS.map(c=>`<button class="chip" data-field="${esc(c)}" aria-pressed="${state.field===c}">${esc(c)}</button>`).join("");
+  fits.innerHTML=FITS.map(f=>`<button class="chip" data-fit="${f}" aria-pressed="${state.fits.has(f)}">${esc(f)} <span class="cnt">${J.filter(j=>j.fit===f).length}</span></button>`.replace('class="chip"',`class="chip" title="${esc((M.fitHelp||{})[f]||"")}"`)).join("");
+}
+function stats(){
+  const ap=J.filter(j=>{const s=status[j.id]??j.status;return s==="applied"||s==="interview"}).length;
+  stats_.innerHTML=[[J.length,"Open roles"],[J.filter(j=>j.dl).length,"With a deadline"],...(M.salaryFloor?[[J.filter(j=>topSal(j)>=M.salaryFloor).length,`Stated ≥ ${fmt(M.salaryFloor)}`]]:[]),[new Set(J.map(j=>j.src)).size,"Sites linked"],[ap,"Applied"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("");
+}
+const stats_=document.getElementById("stats");
+const activeFilters=()=>{const a=[];if(state.emp!=="All")a.push(state.emp);if(state.field!=="All")a.push(state.field);if(state.locs.size)a.push(REG.map(([n])=>n).filter(n=>state.locs.has(n)).join(" or "));if(state.st!=="All")a.push(ST[state.st]);if(state.fits.size<FITS.length)a.push(FITS.filter(f=>state.fits.has(f)).join("/")||"no type");if(state.target)a.push(`Stated ≥ ${fmt(M.salaryFloor)}`);if(state.onlynew)a.push("New this run");if(state.q)a.push("“"+state.q+"”");return a};
+function render(){
+  const nz=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const qt=nz(state.q).split(/\s+/).filter(Boolean);
+  let rows=J.filter(j=>(state.emp==="All"||j.emp===state.emp)&&(state.field==="All"||j.field===state.field)&&(!state.locs.size||j.reg.some(n=>state.locs.has(n)))&&(state.st==="All"||stOf(j)===state.st)&&state.fits.has(j.fit)&&(!state.target||topSal(j)>=(M.salaryFloor||0))&&(!state.onlynew||j.isNew)&&(!qt.length||(()=>{const hay=nz([j.title,j.co,j.loc,j.note,j.src,j.why,j.whynot||"",j.emp,j.field].join(" "));return qt.every(t=>hay.includes(t))})()));
+  rows.sort(state.sort==="sal"?(a,b)=>topSal(b)-topSal(a):state.sort==="co"?(a,b)=>a.co.localeCompare(b.co):state.sort==="posted"?(a,b)=>(b.posted||"").localeCompare(a.posted||""):(a,b)=>(a.dl||"9").localeCompare(b.dl||"9"));
+  const head=`<div class="row head"><div>Role</div><div>Tasks · Requirements</div><div>Stated salary</div><div>Posted · where</div><div>Status</div></div>`;
+  shown.textContent=`Showing ${rows.length} of ${J.length} roles`+(activeFilters().length?` · filters: ${activeFilters().join(" + ")}`:"");
+  list.innerHTML=head+(rows.length?rows.map(j=>{
+    const ann=j.min?`<small>${j.max?fmt(j.min)+"–"+fmt(j.max):"from "+fmt(j.min)} per year</small>`:`<small class="flag">no figure in the ad</small>`;
+    const s=status[j.id]??j.status??"";
+    return `<div class="row ${s==="rejected"?"done":""}">
+      <div class="title"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a><div class="co">${esc(j.co)}</div>${j.cu?`<a class="cu${j.cu_ok?" ok":""}" href="${esc(j.cu)}" target="_blank" rel="noopener" title="${j.cu_ok?"Confirmed on the employer's site":"Employer's application link (not confirmed there individually)"}">${j.cu_ok?"Employer site ✓":"Employer link"} ↗</a>`:""}<div class="note">${esc(j.note)}</div><span class="tag">${esc(j.fit)}</span> ${j.emp?`<span class="tag">${esc(j.emp)}</span> `:""}${j.field?`<span class="tag">${esc(j.field)}</span>`:""}</div>
+      <div class="why">${j.whynot!==undefined?`<b>Tasks:</b> ${esc(j.why)}${j.whynot?`<div class="nofit"><b>Requirements:</b> ${esc(j.whynot)}</div>`:""}`:esc(j.why)}</div>
+      <div class="sal ${M.salaryTarget&&topSal(j)>=M.salaryTarget?"hit":""}">${(()=>{const L=String(j.sal||"").split("\n");return esc(L[0])+(L[1]?`<small>${esc(L[1])}</small>`:"")+(L.length>2?`<div class="salx">${esc(L.slice(2).join(" · "))}</div>`:"")})()}</div>
+      <div class="meta">${j.isNew?'<span class="new">NEW</span>':""}${j.posted?"Posted "+dfmt(j.posted):"Posting date not shown"}${j.dl?`<br><b class="flag">Apply by ${dfmt(j.dl)}</b>`:""}<br>${esc(j.loc)} · via ${esc(j.src)}</div>
+      <div class="st"><select class="status" data-id="${esc(j.id)}" aria-label="Status for ${esc(j.title)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===s?"selected":""}>${v}</option>`).join("")}</select></div>
+    </div>`}).join(""):`<div class="empty">${J.length?`No roles match <b>${esc(activeFilters().join(" + "))}</b>.<br><button class="chip" id="clearall">Clear all filters</button>`:"No roles yet. Run the search to fill the DATA block."}</div>`);
+  stats();
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-emp]"),g=e.target.closest("[data-field]"),h=e.target.closest("[data-st]"),f=e.target.closest("[data-fit]");
+  if(c){state.emp=c.dataset.emp;chips();render()}
+  if(g){state.field=g.dataset.field;chips();render()}
+  if(h){state.st=h.dataset.st;chips();render()}
+  const o=e.target.closest("[data-loc]");
+  if(o){const v=o.dataset.loc;if(v==="All")state.locs.clear();else state.locs.has(v)?state.locs.delete(v):state.locs.add(v);chips();render()}
+  if(f){const v=f.dataset.fit;state.fits.has(v)?state.fits.delete(v):state.fits.add(v);chips();render()}
+  if(e.target.id==="clearall"){state={emp:"All",field:"All",st:"All",fits:new Set(FITS),locs:new Set(),target:false,onlynew:false,q:"",sort:state.sort};q.value="";["target","onlynew"].forEach(id=>document.getElementById(id).setAttribute("aria-pressed","false"));chips();render();return}
+  if(e.target.id==="target"){state.target=!state.target;e.target.setAttribute("aria-pressed",state.target);render()}
+  if(e.target.id==="onlynew"){state.onlynew=!state.onlynew;e.target.setAttribute("aria-pressed",state.onlynew);render()}
+});
+document.addEventListener("change",e=>{
+  if(e.target.matches("select.status")){status[e.target.dataset.id]=e.target.value;save();chips();render()}
+  if(e.target.id==="sort"){state.sort=e.target.value;render()}
+});
+q.addEventListener("input",e=>{state.q=e.target.value;render()});
+chips();render();
+</script>
+</body></html>
